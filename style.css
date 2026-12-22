@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.50
+Version: 1.0.51
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -871,3 +871,32 @@ body .top.scrolled{background-color:rgba(7,17,31,.98)}
 table.gstat-t10 th:first-child,table.gstat-t10 td:first-child{width:44px;white-space:nowrap}
 table.gstat-cols-3.gstat-hash-first th:first-child,table.gstat-cols-3.gstat-hash-first td:first-child{width:44px}
 table.gstat-cols-4.gstat-hash-first th:first-child,table.gstat-cols-4.gstat-hash-first td:first-child{width:44px}
+
+/* Hero desktop full satu layar + artikel narrow (pemilik, 2026-12-22):
+   mockup disetujui — gambar unggulan memenuhi layar, gradasi gelap kiri,
+   judul/deskripsi/angka rata kiri proporsional, garis teal + gulir.
+   Mobile tetap hero tengah yang sudah terkunci. */
+.gstat-hero-bg{display:none}
+@media(min-width:861px){
+.wrap{max-width:720px}
+#home .wrap{max-width:980px}
+.gstat-hero{text-align:left;min-height:calc(100vh - 82px);min-height:calc(100svh - 82px)}
+.gstat-hero-bg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+.gstat-hero.has-hero-img{background-image:none}
+.gstat-hero.has-hero-img::before{left:0;right:0;bottom:0;height:auto;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,17,31,.94) 0%,rgba(7,17,31,.82) 38%,rgba(7,17,31,.38) 68%,rgba(7,17,31,.22) 100%),linear-gradient(0deg,rgba(7,17,31,.72) 0%,rgba(7,17,31,0) 42%)}
+.gstat-hero>.ink{display:none}
+.gstat-hero-in{align-items:flex-start;justify-content:center;width:100%;max-width:1280px;margin:0 auto;padding:64px 96px 56px}
+.gstat-hero-brand{margin-top:0;color:#6FD3CC;letter-spacing:.08em;font-size:15px}
+.gstat-hero-brand em{color:#6FD3CC;font-weight:800;letter-spacing:.08em}
+.gstat-hero h1{font-size:clamp(48px,5vw,72px);line-height:1.08;margin:22px 0 20px;max-width:13ch}
+.gstat-hero .verdict{font-size:clamp(20px,1.7vw,24px);line-height:1.5;max-width:34ch;margin:0;color:#d7e5f2}
+.gstat-hero-biglabel{margin-top:34px}
+.gstat-hero-big{font-size:clamp(72px,6.7vw,96px);color:#FB923C;line-height:1.02;margin:30px 0 8px}
+.gstat-hero-big small{font-size:.62em;color:#FB923C}
+.gstat-hero-spark{display:none}
+.gstat-hero .cap{text-align:left;font-size:15px;color:#b9c9da;max-width:52ch;margin:0}
+.gstat-hero .scrollcue{margin-top:44px;padding:18px 0 0;border-top:2px solid #6FD3CC;width:min(520px,100%);flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;letter-spacing:0;text-indent:0;color:#e6eef7}
+}
+@media(min-width:861px) and (max-width:1100px){
+.gstat-hero-in{padding:56px 56px 48px}
+}

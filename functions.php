@@ -373,8 +373,10 @@ function gstat_render_hero() {
     $caption = get_post_meta($id, '_gstat_hero_caption', true);
     $spark = get_post_meta($id, '_gstat_hero_spark', true);
     $spark_vb = get_post_meta($id, '_gstat_hero_spark_viewbox', true) ?: '0 0 420 54';
+    $hero_img = get_the_post_thumbnail_url($id, 'full');
     ?>
-<?php echo '<' . 'header class="gstat-hero">'; ?>
+<?php echo '<' . 'header class="gstat-hero' . ($hero_img ? ' has-hero-img' : '') . '">'; ?>
+<?php if ($hero_img) : ?><img class="gstat-hero-bg" src="<?php echo esc_url($hero_img); ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif; ?>
 <canvas class="ink" aria-hidden="true"></canvas>
 <div class="gstat-hero-in">
 <div class="gstat-hero-brand"><?php echo esc_html(get_theme_mod('gstat_hero_brand', 'DATA')); ?> <em><?php echo esc_html(get_theme_mod('gstat_hero_brand_suffix', '/report')); ?></em></div>
@@ -384,7 +386,7 @@ function gstat_render_hero() {
 <?php if ($value !== '') : ?><div class="gstat-hero-big"><span data-countup="<?php echo esc_attr($value); ?>" data-decimals="<?php echo esc_attr($decimals); ?>" data-decimal-sep="<?php echo esc_attr(get_post_meta($id, '_gstat_lang', true) === 'id' ? ',' : '.'); ?>"><?php echo esc_html(number_format((float) $value, $decimals, get_post_meta($id, '_gstat_lang', true) === 'id' ? ',' : '.', '')); ?></span><small><?php echo esc_html($suffix); ?></small></div><?php endif; ?>
 <?php if ($spark) : ?><svg class="gstat-hero-spark" viewBox="<?php echo esc_attr($spark_vb); ?>" aria-hidden="true"><path d="<?php echo esc_attr($spark); ?>"/></svg><?php endif; ?>
 <?php if ($caption) : ?><p class="cap"><?php echo esc_html($caption); ?></p><?php endif; ?>
-<a class="scrollcue" href="#chapters">SCROLL<span class="arrow" aria-hidden="true">↓</span></a>
+<a class="scrollcue" href="#chapters"><?php echo gstat_lang() === 'id' ? 'Gulir untuk data lengkap' : 'Scroll for the full data'; ?><span class="arrow" aria-hidden="true">↓</span></a>
 </div>
 </header>
     <?php
