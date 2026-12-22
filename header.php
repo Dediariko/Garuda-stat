@@ -18,7 +18,7 @@ if (has_nav_menu($gstat_lang === 'id' ? 'primary_id' : 'primary')) {
 } elseif ($gstat_lang === 'id') {
     echo '<a href="' . esc_url(home_url('/id/')) . '">Beranda</a>';
     echo '<a href="' . esc_url(home_url('/statistik/')) . '">Statistik</a>';
-    echo '<a href="' . esc_url(home_url('/news/?lang=id')) . '">News</a>';
+    echo '<a href="' . esc_url(home_url('/berita/')) . '">News</a>';
 } else {
     echo '<a href="' . esc_url(home_url('/')) . '">Home</a>';
     echo '<a href="' . esc_url(home_url('/statistics/')) . '">Statistics</a>';

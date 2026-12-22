@@ -20,7 +20,7 @@ $gstat_foot_page = function ($slug, $label) {
     return '';
 };
 $gstat_foot_explore = $gstat_foot_id
-    ? [['/statistik/', 'Statistik'], ['/news/?lang=id', 'News'], ['/10-teratas/', '10 Teratas']]
+    ? [['/statistik/', 'Statistik'], ['/berita/', 'News'], ['/10-teratas/', '10 Teratas']]
     : [['/statistics/', 'Statistics'], ['/news/', 'News'], ['/top-10/', 'Top 10']];
 $gstat_foot_about = $gstat_foot_id
     ? [['tentang', 'Tentang'], ['kontak', 'Kontak'], ['kutip-dan-sematkan', 'Kutip & Sematkan']]

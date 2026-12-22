@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.49
+Version: 1.0.50
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -864,3 +864,10 @@ table.gstat-cols-4:not(.gstat-t10){min-width:640px}
 table.gstat-cols-5,table.gstat-cols-6,table.gstat-t10{min-width:0}
 .gtable td small,.entry-content td small{overflow-wrap:normal}
 }
+
+/* Perbaikan desktop 1.0.50: header sticky tidak tembus, kolom # sempit */
+body .top{background-color:rgba(7,17,31,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body .top.scrolled{background-color:rgba(7,17,31,.98)}
+table.gstat-t10 th:first-child,table.gstat-t10 td:first-child{width:44px;white-space:nowrap}
+table.gstat-cols-3.gstat-hash-first th:first-child,table.gstat-cols-3.gstat-hash-first td:first-child{width:44px}
+table.gstat-cols-4.gstat-hash-first th:first-child,table.gstat-cols-4.gstat-hash-first td:first-child{width:44px}

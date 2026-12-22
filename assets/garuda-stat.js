@@ -139,7 +139,10 @@ document.querySelectorAll('[data-explorer]').forEach(root=>{
     const xy=pts.map((p,i)=>[P+iw*(pts.length===1?0:i/(pts.length-1)),P+ih*(1-(+p.dataset.value)/max)]);
     const line=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
     const area=line+' L'+xy[xy.length-1][0]+' '+(H-P)+' L'+xy[0][0]+' '+(H-P)+' Z';
-    chart.innerHTML='<path d="'+area+'" fill="rgba(244,129,32,.13)"/><path d="'+line+'" fill="none" stroke="#f48120" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+    const suf=(pts[pts.length-1].dataset.display.match(/[^0-9.,\s]+$/)||[''])[0];
+    const fmtTick=v=>{const n=v>=100?Math.round(v):Math.round(v*10)/10;return String(n).replace('.',',')+suf};
+    const ticks=[0,.5,1].map(f=>{const v=max/1.12*f,y=P+ih*(1-v/max);return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(148,184,220,.16)"/><text x="'+(P-8)+'" y="'+(y+5)+'" fill="#9fb0bc" font-size="14" text-anchor="end">'+fmtTick(v)+'</text>'}).join('');
+    chart.innerHTML=ticks+'<path d="'+area+'" fill="rgba(244,129,32,.13)"/><path d="'+line+'" fill="none" stroke="#f48120" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
       xy.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#0a1626" stroke="#f48120" stroke-width="3" data-i="'+i+'" style="cursor:pointer"><title>'+pts[i].dataset.label+': '+pts[i].dataset.display+'</title></circle><text x="'+p[0]+'" y="'+(H-12)+'" fill="#9fb0bc" font-size="15" text-anchor="middle">'+pts[i].dataset.label+'</text>').join('');
     chart.querySelectorAll('circle').forEach(c=>{const go=()=>setIdx(+c.dataset.i);c.addEventListener('click',go);c.addEventListener('mouseenter',go)});
     range.max=pts.length-1;setIdx(pts.length-1);

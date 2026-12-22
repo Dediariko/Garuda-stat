@@ -26,7 +26,7 @@ add_action('wp_enqueue_scripts', function () {
 
 /** Bahasa halaman: meta _gstat_lang, slug id, atau default en. */
 function gstat_lang() {
-    if (isset($_GET['lang']) && $_GET['lang'] === 'id' && is_post_type_archive('news')) return 'id';
+    if (is_post_type_archive('news') && (get_query_var('gstat_news_lang') === 'id' || (isset($_GET['lang']) && $_GET['lang'] === 'id'))) return 'id';
     $id = get_queried_object_id();
     if ($id) {
         $lang = get_post_meta($id, '_gstat_lang', true);
@@ -55,7 +55,7 @@ function gstat_lang_switch_url($target) {
         return $target === 'id' ? home_url('/statistik/') : home_url('/statistics/');
     }
     if (is_post_type_archive('news')) {
-        return $target === 'id' ? home_url('/news/?lang=id') : home_url('/news/');
+        return $target === 'id' ? home_url('/berita/') : home_url('/news/');
     }
     if (is_front_page()) return $home;
     if (!is_singular()) return $target === gstat_lang() ? $home : '';
@@ -188,7 +188,7 @@ add_action('pre_get_posts', function ($q) {
         $q->set('orderby', 'date'); $q->set('order', 'DESC');
         /* Arsip News per bahasa tanpa mengubah URL dasar: /news/ = EN,
            /news/?lang=id = ID. Tidak lagi mencampur EN+ID. */
-        $lang = isset($_GET['lang']) && $_GET['lang'] === 'id' ? 'id' : 'en';
+        $lang = (get_query_var('gstat_news_lang') === 'id' || (isset($_GET['lang']) && $_GET['lang'] === 'id')) ? 'id' : 'en';
         $q->set('meta_query', [['key' => '_gstat_lang', 'value' => $lang]]);
     }
 });
@@ -2001,7 +2001,7 @@ add_filter('the_content', function ($content) {
     if (preg_match_all('/<p[^>]*>(.*?)<\/p>|<li[^>]*>(.*?)<\/li>/is', $sec, $mm, PREG_SET_ORDER)) {
         foreach ($mm as $it) {
             $inner = trim($it[1] !== '' ? $it[1] : $it[2]);
-            if ($inner !== '') $items[] = $inner;
+            if ($inner !== '') $items[] = preg_replace('/^\s*\d+[\.)]\s*/', '', $inner);
         }
     }
     if (count($items) < 1) return $content;
@@ -2099,13 +2099,13 @@ function gstat_archive_info() {
             'urls' => ['en' => home_url('/statistics/'), 'id' => home_url('/statistik/')]];
     }
     if (is_post_type_archive('news')) {
-        $lang = isset($_GET['lang']) && $_GET['lang'] === 'id' ? 'id' : 'en';
+        $lang = (get_query_var('gstat_news_lang') === 'id' || (isset($_GET['lang']) && $_GET['lang'] === 'id')) ? 'id' : 'en';
         return ['kind' => 'news', 'lang' => $lang,
             'title' => 'News',
             'desc' => $lang === 'id'
                 ? 'News bertanggal: angka baru dari sumber utama, ditangkap saat diterbitkan, dengan tautan ke sumber aslinya.'
                 : 'Dated News: new figures from primary sources, captured when published, linked to the original source.',
-            'urls' => ['en' => home_url('/news/'), 'id' => home_url('/news/?lang=id')]];
+            'urls' => ['en' => home_url('/news/'), 'id' => home_url('/berita/')]];
     }
     return null;
 }
@@ -2211,7 +2211,7 @@ add_action('init', function () {
             $urls = [
                 ['loc' => home_url('/statistics/'), 'lastmod' => $lastmod('statistik', 'en')],
                 ['loc' => home_url('/news/'), 'lastmod' => $lastmod('news', 'en')],
-                ['loc' => home_url('/news/?lang=id'), 'lastmod' => $lastmod('news', 'id')],
+                ['loc' => home_url('/berita/'), 'lastmod' => $lastmod('news', 'id')],
             ];
             return array_map(function ($u) {
                 return $u['lastmod'] ? $u : ['loc' => $u['loc']];
@@ -2279,7 +2279,7 @@ add_action('wp_head', function () {
             : ['Statistics', home_url('/statistics/')];
     } elseif ($post->post_type === 'news') {
         $section = $lang === 'id'
-            ? ['News Indonesia', home_url('/news/?lang=id')]
+            ? ['News Indonesia', home_url('/berita/')]
             : ['News', home_url('/news/')];
     } elseif (get_post_meta($id, '_gstat_top10_data', true) || get_post_meta($id, '_gstat_explorer', true)) {
         $section = $lang === 'id'
@@ -2375,3 +2375,24 @@ add_action('init', function () {
         @copy($src, $dst);
     }
 });
+
+/** Arsip News ID URL bersih /berita/ (perbaikan desktop 1.0.50):
+ *  menu/tautan lama /news/?lang=id dinormalkan, rewrite terdaftar
+ *  dan di-flush sekali per versi tema. */
+add_filter('query_vars', function ($vars) { $vars[] = 'gstat_news_lang'; return $vars; });
+add_action('init', function () {
+    add_rewrite_rule('^berita/?$', 'index.php?post_type=news&gstat_news_lang=id', 'top');
+    if (get_option('gstat_rewrite_ver') !== wp_get_theme()->get('Version')) {
+        flush_rewrite_rules(false);
+        update_option('gstat_rewrite_ver', wp_get_theme()->get('Version'));
+    }
+});
+add_filter('wp_nav_menu_objects', function ($items) {
+    foreach ($items as $it) {
+        if (strpos($it->url, '/news/?lang=id') !== false) $it->url = home_url('/berita/');
+    }
+    return $items;
+});
+add_filter('the_content', function ($content) {
+    return str_replace([home_url('/news/?lang=id'), '/news/?lang=id'], home_url('/berita/'), $content);
+}, 30);
