@@ -160,7 +160,14 @@ add_filter('the_content', function ($content) {
                 return str_replace($rm[1], $row, $rm[0]);
             }, $inner);
         }
-        return '<table' . $attrs . '>' . $inner . '</table>';
+        $table = '<table' . $attrs . '>' . $inner . '</table>';
+        /* Pembungkus geser (pemilik, 2026-12-22): tabel 3-4 kolom di HP
+           digeser kiri-kanan dengan lebar proporsional, teks tidak patah
+           kata. Tabel 5-6 kolom dan Top 10 tetap bertumpuk tanpa geser. */
+        if ($cols >= 3 && $cols <= 4 && strpos($attrs, 'gstat-t10') === false) {
+            $table = '<div class="gstat-tscroll">' . $table . '</div>';
+        }
+        return $table;
     }, $content);
     return $content;
 });

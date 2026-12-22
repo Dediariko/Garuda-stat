@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.48
+Version: 1.0.49
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -841,3 +841,26 @@ footer{padding:0 28px;text-align:left;border-top:1px solid rgba(148,184,220,.16)
 .foot-bar a{color:#6FD3CC}
 .foot-bar a:hover{color:#FB923C}
 @media(max-width:640px){footer{padding:0 20px;margin-top:56px}.foot-in{grid-template-columns:1fr 1fr;padding:34px 0 26px;gap:24px 28px}.foot-brand{grid-column:1/-1}.foot-tag{max-width:38ch}}
+
+/* Tabel geser kiri-kanan di HP (pemilik, 2026-12-22): teks tabel tidak
+   patah kata. Tabel 3-4 kolom diberi lebar minimum proporsional di dalam
+   pembungkus yang bisa digeser; persentase kolom gstat-cols-* tetap
+   mengatur proporsinya. Tabel 5-6 kolom dan Top 10 tetap bertumpuk. */
+.gtable th,.entry-content th,.wp-block-table th,
+.gtable td,.entry-content td,.wp-block-table td{overflow-wrap:normal;word-break:normal;hyphens:none}
+.gtable td a,.entry-content td a{overflow-wrap:anywhere}
+.gstat-tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.45) transparent}
+.gstat-tscroll::-webkit-scrollbar{height:6px}
+.gstat-tscroll::-webkit-scrollbar-thumb{background:rgba(103,232,249,.35);border-radius:3px}
+.gstat-tscroll::-webkit-scrollbar-track{background:transparent}
+@media(max-width:560px){
+.entry-content .wp-block-table,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.45) transparent}
+.entry-content .wp-block-table::-webkit-scrollbar,.tblwrap::-webkit-scrollbar{height:6px}
+.entry-content .wp-block-table::-webkit-scrollbar-thumb,.tblwrap::-webkit-scrollbar-thumb{background:rgba(103,232,249,.35);border-radius:3px}
+.gstat-tscroll{margin:0 0 30px;padding-bottom:6px}
+.gstat-tscroll>table{margin-bottom:0}
+table.gstat-cols-3:not(.gstat-t10){min-width:560px}
+table.gstat-cols-4:not(.gstat-t10){min-width:640px}
+table.gstat-cols-5,table.gstat-cols-6,table.gstat-t10{min-width:0}
+.gtable td small,.entry-content td small{overflow-wrap:normal}
+}
