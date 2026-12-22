@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.52 — 2026-12-22
+
+- Long hero titles scale down proportionally so the desktop hero stays within one screen.
+
 ## 1.0.51 — 2026-12-22
 
 - Desktop hero full one screen (owner-approved mockup): featured image fills the screen with a dark left gradient, title/description/figure left-aligned and proportional, teal rule with scroll cue. Article column narrowed to 720px on desktop; mobile hero unchanged.

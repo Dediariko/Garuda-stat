@@ -375,7 +375,7 @@ function gstat_render_hero() {
     $spark_vb = get_post_meta($id, '_gstat_hero_spark_viewbox', true) ?: '0 0 420 54';
     $hero_img = get_the_post_thumbnail_url($id, 'full');
     ?>
-<?php echo '<' . 'header class="gstat-hero' . ($hero_img ? ' has-hero-img' : '') . '">'; ?>
+<?php echo '<' . 'header class="gstat-hero' . ($hero_img ? ' has-hero-img' : '') . (mb_strlen($title) > 34 ? ' gstat-hero-long' : '') . '">'; ?>
 <?php if ($hero_img) : ?><img class="gstat-hero-bg" src="<?php echo esc_url($hero_img); ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif; ?>
 <canvas class="ink" aria-hidden="true"></canvas>
 <div class="gstat-hero-in">
