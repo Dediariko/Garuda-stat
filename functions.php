@@ -2248,7 +2248,7 @@ add_filter('wp_robots', function ($robots) {
     return $robots;
 });
 add_filter('document_title_parts', function ($parts) {
-    if (is_post_type_archive('news') && isset($_GET['lang']) && $_GET['lang'] === 'id') {
+    if (is_post_type_archive('news') && (get_query_var('gstat_news_lang') === 'id' || (isset($_GET['lang']) && $_GET['lang'] === 'id'))) {
         $parts['title'] = 'News Indonesia';
     }
     if (is_search()) {
