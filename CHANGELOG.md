@@ -2,6 +2,14 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.54 — 2026-12-23
+
+- Dedicated Google News sitemap at /news-sitemap.xml: automatically lists News published in the last 48 hours only (news namespace, publication name/language, publication date, title), registered in robots.txt next to the main sitemap.
+
+## 1.0.53 — 2026-12-23
+
+- SEO foundation audit fixes: force HTTPS, legacy /id/news/, /id/statistics/ and /en/ redirects, self-referencing hreflang for unpaired Indonesian pages, statistics/News archives list every post (no hidden pagination orphans), complete Indonesian statistics index on /statistik/.
+
 ## 1.0.52 — 2026-12-22
 
 - Long hero titles scale down proportionally so the desktop hero stays within one screen.

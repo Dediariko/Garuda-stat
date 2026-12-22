@@ -183,8 +183,12 @@ add_action('wp', function () {
 add_action('pre_get_posts', function ($q) {
     if (!is_admin() && $q->is_main_query() && $q->is_post_type_archive('statistik')) {
         $q->set('meta_query', [['key' => '_gstat_lang', 'value' => 'en']]);
+        /* Arsip = indeks lengkap: semua statistik tampil, tanpa pagination
+           tersembunyi yang membuat halaman yatim dari crawl. */
+        $q->set('posts_per_page', -1);
     }
     if (!is_admin() && $q->is_main_query() && $q->is_post_type_archive('news')) {
+        $q->set('posts_per_page', -1);
         $q->set('orderby', 'date'); $q->set('order', 'DESC');
         /* Arsip News per bahasa tanpa mengubah URL dasar: /news/ = EN,
            /news/?lang=id = ID. Tidak lagi mencampur EN+ID. */
@@ -774,12 +778,17 @@ add_action('wp_head', function () {
         ];
         if (is_front_page()) $urls = ['en' => home_url('/'), 'id' => home_url('/id/')];
         elseif (isset($archive_pairs[$slug])) $urls = $archive_pairs[$slug];
+        /* Tanpa pasangan bahasa: hreflang mandiri (self-referencing) +
+           x-default ke diri sendiri, sesuai anjuran Google. Halaman ID
+           boleh berdiri sendiri tanpa versi EN. */
+        else $urls = [$lang => $url];
     }
     if ($urls) {
         foreach (['en', 'id'] as $l) {
             if (!empty($urls[$l])) echo '<link rel="alternate" hreflang="' . $l . '" href="' . esc_url($urls[$l]) . '">' . "\n";
         }
-        if (!empty($urls['en'])) echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($urls['en']) . '">' . "\n";
+        $xdefault = !empty($urls['en']) ? $urls['en'] : $url;
+        echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($xdefault) . '">' . "\n";
     }
     $type = is_front_page() || in_array(get_post_field('post_name', $id), ['id', 'statistik', 'top-10', '10-teratas'], true) ? 'website' : 'article';
     echo '<meta property="og:title" content="' . esc_attr(get_the_title($id)) . '">' . "\n";
@@ -2398,3 +2407,126 @@ add_filter('wp_nav_menu_objects', function ($items) {
 add_filter('the_content', function ($content) {
     return str_replace([home_url('/news/?lang=id'), '/news/?lang=id'], home_url('/berita/'), $content);
 }, 30);
+
+/** Pondasi SEO 1.0.53 (audit 2026-12-23): paksa https + redirect jalur
+ *  lama yang 404 ke rumah barunya. Skema asli dibaca dari CF-Visitor /
+ *  X-Forwarded-Proto karena origin di belakang Cloudflare. */
+add_action('init', function () {
+    if (is_admin()) return;
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if ($method !== 'GET' && $method !== 'HEAD') return;
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    $path = parse_url($uri, PHP_URL_PATH) ?: '/';
+    $legacy = [
+        '/id/news/' => '/berita/',
+        '/id/berita/' => '/berita/',
+        '/id/statistics/' => '/statistik/',
+        '/en/' => '/',
+        '/en' => '/',
+    ];
+    if (isset($legacy[$path])) {
+        wp_redirect(home_url($legacy[$path]), 301);
+        exit;
+    }
+    $scheme = '';
+    if (!empty($_SERVER['HTTP_CF_VISITOR'])) {
+        $cf = json_decode(wp_unslash($_SERVER['HTTP_CF_VISITOR']), true);
+        $scheme = $cf['scheme'] ?? '';
+    }
+    if ($scheme === '' && !empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        $scheme = trim(explode(',', wp_unslash($_SERVER['HTTP_X_FORWARDED_PROTO']))[0]);
+    }
+    if ($scheme === 'http') {
+        wp_redirect('https://stat.garuda.website' . $uri, 301);
+        exit;
+    }
+}, 1);
+
+/** Indeks lengkap statistik Indonesia di halaman /statistik/: semua
+ *  halaman statistik ID tertaut dari arsipnya, tidak ada yang yatim.
+ *  Baris hairline bernomor, kelas sama dengan arsip News. */
+add_filter('the_content', function ($content) {
+    if (!is_page('statistik') || !in_the_loop() || !is_main_query()) return $content;
+    $posts = get_posts([
+        'post_type' => 'statistik', 'post_status' => 'publish',
+        'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC',
+        'meta_query' => [['key' => '_gstat_lang', 'value' => 'id']],
+    ]);
+    if (!$posts) return $content;
+    $html = '<h2>Semua Statistik Indonesia</h2>';
+    $n = 0;
+    foreach ($posts as $p) {
+        $n++;
+        $html .= '<section class="chap"><a class="chaphead" href="' . esc_url(get_permalink($p)) . '">'
+            . '<span class="num">' . esc_html(sprintf('%02d', $n)) . '</span>'
+            . '<span class="tt"><strong>' . esc_html(get_the_title($p)) . '</strong></span>'
+            . '<span class="arr">↗</span></a></section>';
+    }
+    return $content . $html;
+}, 40);
+
+/** Sitemap News khusus Google News 1.0.54: /news-sitemap.xml otomatis
+ *  berisi News terbit 48 jam terakhir saja (syarat Google News: artikel
+ *  lebih tua dari dua hari keluar dari sitemap News, tetap ada di
+ *  sitemap utama). Namespace news, nama publikasi GARUDA /stat, bahasa
+ *  dari meta _gstat_lang, tanggal terbit dan judul apa adanya. Bila
+ *  tidak ada News 48 jam terakhir, urlset kosong tetap valid. */
+add_filter('query_vars', function ($vars) { $vars[] = 'gstat_news_sitemap'; return $vars; });
+add_action('init', function () {
+    add_rewrite_rule('^news-sitemap\.xml$', 'index.php?gstat_news_sitemap=1', 'top');
+    if (get_option('gstat_news_sitemap_ver') !== wp_get_theme()->get('Version')) {
+        flush_rewrite_rules(false);
+        update_option('gstat_news_sitemap_ver', wp_get_theme()->get('Version'));
+    }
+});
+add_action('template_redirect', function () {
+    if (!get_query_var('gstat_news_sitemap')) return;
+    $posts = get_posts([
+        'post_type' => 'news', 'post_status' => 'publish',
+        'posts_per_page' => 1000, 'orderby' => 'date', 'order' => 'DESC',
+        'no_found_rows' => true, 'ignore_sticky_posts' => true,
+        'date_query' => [[
+            'column' => 'post_date_gmt',
+            'after' => gmdate('Y-m-d H:i:s', time() - 48 * HOUR_IN_SECONDS),
+            'before' => gmdate('Y-m-d H:i:s', time()),
+            'inclusive' => true,
+        ]],
+    ]);
+    if (!headers_sent()) {
+        header('Content-Type: application/xml; charset=UTF-8');
+        header('X-Robots-Tag: noindex, follow');
+        header('Cache-Control: public, max-age=300, s-maxage=300');
+        header('X-LiteSpeed-Cache-Control: public, max-age=300');
+    }
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+        . ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' . "\n";
+    foreach ($posts as $post) {
+        $lang = get_post_meta($post->ID, '_gstat_lang', true);
+        if ($lang !== 'id' && $lang !== 'en') $lang = 'en';
+        $title = html_entity_decode(wp_strip_all_tags(get_the_title($post)), ENT_QUOTES, 'UTF-8');
+        echo '<url>' . "\n";
+        echo '<loc>' . esc_url(get_permalink($post)) . '</loc>' . "\n";
+        echo '<news:news>' . "\n";
+        echo '<news:publication>' . "\n";
+        echo '<news:name>GARUDA /stat</news:name>' . "\n";
+        echo '<news:language>' . esc_html($lang) . '</news:language>' . "\n";
+        echo '</news:publication>' . "\n";
+        echo '<news:publication_date>' . esc_html(get_post_time('c', false, $post)) . '</news:publication_date>' . "\n";
+        echo '<news:title>' . esc_html($title) . '</news:title>' . "\n";
+        echo '</news:news>' . "\n";
+        echo '</url>' . "\n";
+    }
+    echo '</urlset>' . "\n";
+    exit;
+}, 0);
+
+/** Daftarkan sitemap News di robots.txt, di samping sitemap utama yang
+ *  ditambahkan WordPress. Tidak dobel bila sudah terdaftar. */
+add_filter('robots_txt', function ($output) {
+    $line = 'Sitemap: ' . home_url('/news-sitemap.xml');
+    if (strpos($output, $line) === false) {
+        $output = rtrim($output) . "\n" . $line . "\n";
+    }
+    return $output;
+});
