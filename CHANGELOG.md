@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.55 — 2026-12-23
+
+- Standard Garuda favicon bundled in theme assets (the exact same favicon-teal-32/192 and apple-touch-icon-teal files as Garuda Themes) and printed in wp_head; stays silent when a Site Icon is set in the dashboard so icons never double.
+
 ## 1.0.54 — 2026-12-23
 
 - Dedicated Google News sitemap at /news-sitemap.xml: automatically lists News published in the last 48 hours only (news namespace, publication name/language, publication date, title), registered in robots.txt next to the main sitemap.

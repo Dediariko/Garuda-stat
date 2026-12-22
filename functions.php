@@ -2530,3 +2530,15 @@ add_filter('robots_txt', function ($output) {
     }
     return $output;
 });
+
+/** Favicon standar Garuda 1.0.55: berkas yang sama persis dengan Garuda
+ *  Themes (favicon-teal-32/192 + apple-touch-icon-teal 180), dibundel di
+ *  assets tema. Bila Site Icon diatur di dashboard, WordPress yang
+ *  mengeluarkan ikonnya dan blok ini diam agar tidak dobel. */
+add_action('wp_head', function () {
+    if (has_site_icon()) return;
+    $dir = get_template_directory_uri() . '/assets';
+    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-32.png') . '" sizes="32x32">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-192.png') . '" sizes="192x192">' . "\n";
+    echo '<link rel="apple-touch-icon" href="' . esc_url($dir . '/apple-touch-icon-teal.png') . '">' . "\n";
+}, 1);
