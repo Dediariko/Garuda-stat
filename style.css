@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.55
+Version: 1.0.57
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -907,3 +907,54 @@ table.gstat-cols-4.gstat-hash-first th:first-child,table.gstat-cols-4.gstat-hash
 .gstat-hero-long .scrollcue{margin-top:32px}
 .gstat-hero-long .gstat-hero-in{padding-top:44px;padding-bottom:40px}
 }
+
+/* Arsip Top 10: 10 baris pertama, sisanya read more (pemilik, 2026-12-23) */
+.gstat-more{border-bottom:1px dashed rgba(148,184,220,.35)}
+.gstat-more>summary{list-style:none;cursor:pointer;padding:20px 2px;color:#6FD3CC;font-size:15px;font-weight:700;letter-spacing:.04em}
+.gstat-more>summary::-webkit-details-marker{display:none}
+.gstat-more>summary:hover{color:#FB923C}
+.gstat-more[open]>summary{display:none}
+.gstat-more[open]{border-bottom:0}
+.gstat-more .chap:first-of-type{border-top:0}
+
+/* Tabel mobile proporsional tanpa kolom terpotong (pemilik, 2026-12-23):
+   tabel 3-4 kolom muat selebar layar HP, proporsi kolom diatur persen,
+   tidak lagi digeser dengan lebar minimum yang memotong kolom kanan
+   (preseden screenshot pinjaman online). Kata panjang membungkus rapi. */
+@media(max-width:560px){
+.gstat-tscroll{overflow-x:visible;margin:0 0 30px;padding-bottom:0}
+.entry-content .wp-block-table,.tblwrap{overflow-x:visible}
+table.gstat-cols-3:not(.gstat-t10),table.gstat-cols-4:not(.gstat-t10){
+  min-width:0;width:100%;max-width:100%;table-layout:fixed}
+table.gstat-cols-3{font-size:13px}
+table.gstat-cols-4{font-size:12.5px}
+table.gstat-cols-3 th,table.gstat-cols-4 th{
+  padding:7px 6px;font-size:10px;letter-spacing:.05em;overflow-wrap:break-word}
+table.gstat-cols-3 td,table.gstat-cols-4 td{
+  padding:11px 6px;overflow-wrap:break-word;word-break:normal}
+table.gstat-cols-3 td:first-child,table.gstat-cols-4 td:first-child{padding-left:10px}
+table.gstat-cols-3 th:first-child,table.gstat-cols-4 th:first-child{padding-left:10px}
+table.gstat-cols-3 th:first-child,table.gstat-cols-3 td:first-child{width:34%}
+table.gstat-cols-3 th:nth-child(2),table.gstat-cols-3 td:nth-child(2){width:33%}
+table.gstat-cols-3.gstat-hash-first th:first-child,table.gstat-cols-3.gstat-hash-first td:first-child{width:44px}
+table.gstat-cols-3.gstat-hash-first th:nth-child(2),table.gstat-cols-3.gstat-hash-first td:nth-child(2){width:57%}
+table.gstat-cols-4 th:first-child,table.gstat-cols-4 td:first-child{width:28%}
+table.gstat-cols-4 th:nth-child(2),table.gstat-cols-4 td:nth-child(2){width:24%}
+table.gstat-cols-4 th:nth-child(3),table.gstat-cols-4 td:nth-child(3){width:22%}
+table.gstat-cols-4.gstat-hash-first th:first-child,table.gstat-cols-4.gstat-hash-first td:first-child{width:44px}
+.gtable td small,.entry-content td small{overflow-wrap:break-word}
+}
+
+/* Tombol go top (pemilik, 2026-12-23): melayang kanan bawah, muncul
+   sesudah gulir jauh, garis halus teal, tanpa kapsul berat. */
+.gstat-gotop{position:fixed;right:18px;bottom:18px;z-index:120;width:44px;height:44px;
+  display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:rgba(7,17,31,.88);border:1px solid rgba(103,232,249,.45);color:#6FD3CC;
+  font-size:19px;line-height:1;opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .25s ease,transform .25s ease,border-color .2s ease,color .2s ease;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gstat-gotop.show{opacity:1;pointer-events:auto;transform:none}
+.gstat-gotop:hover{color:#FB923C;border-color:rgba(251,146,60,.6)}
+.gstat-gotop:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+@media(max-width:560px){.gstat-gotop{right:14px;bottom:14px;width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.gstat-gotop{transition:none}}

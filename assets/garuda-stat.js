@@ -522,3 +522,22 @@ document.addEventListener('keydown',e=>{
   else closePops();
 });
 })();
+
+/* Tombol go top (pemilik, 2026-12-23) */
+(function(){
+  var btn=document.querySelector('[data-gstat-gotop]');
+  if(!btn)return;
+  var ticking=false;
+  function onScroll(){
+    btn.classList.toggle('show',window.scrollY>600);
+    ticking=false;
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ticking=true;requestAnimationFrame(onScroll);}
+  },{passive:true});
+  onScroll();
+  btn.addEventListener('click',function(){
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  });
+})();

@@ -23,8 +23,8 @@ $gstat_foot_explore = $gstat_foot_id
     ? [['/statistik/', 'Statistik'], ['/berita/', 'News'], ['/10-teratas/', '10 Teratas']]
     : [['/statistics/', 'Statistics'], ['/news/', 'News'], ['/top-10/', 'Top 10']];
 $gstat_foot_about = $gstat_foot_id
-    ? [['tentang', 'Tentang'], ['kontak', 'Kontak'], ['kutip-dan-sematkan', 'Kutip & Sematkan']]
-    : [['about', 'About'], ['contact', 'Contact'], ['cite-and-embed', 'Cite & Embed']];
+    ? [['tentang', 'Tentang'], ['kontak', 'Kontak'], ['kutip-dan-sematkan', 'Dikutip & Disematkan']]
+    : [['about', 'About'], ['contact', 'Contact'], ['cite-and-embed', 'Cited & Embedded']];
 $gstat_foot_legal = $gstat_foot_id
     ? [['kebijakan-privasi', 'Privasi'], ['syarat-dan-ketentuan', 'Syarat'],
        ['kebijakan-cookie', 'Cookie'], ['penafian', 'Penafian']]
@@ -68,6 +68,7 @@ $gstat_foot_legal = $gstat_foot_id
 <span class="foot-domain">stat.garuda.website</span>
 </div>
 </footer>
+<button type="button" class="gstat-gotop" data-gstat-gotop aria-label="<?php echo $gstat_foot_id ? 'Kembali ke atas' : 'Back to top'; ?>" title="<?php echo $gstat_foot_id ? 'Kembali ke atas' : 'Back to top'; ?>">&#8593;</button>
 <?php wp_footer(); ?>
 </body>
 </html>

@@ -499,7 +499,9 @@ add_shortcode('gstat_cards', function () {
  *  di meta box, baris bernomor kecil minimalis seperti Recent news.
  *  Bahasa mengikuti halaman; versi EN tanpa pasangan ID tetap tampil di
  *  homepage ID sampai versi Indonesianya dibuat. */
-add_shortcode('gstat_top10', function () {
+add_shortcode('gstat_top10', function ($atts) {
+    $atts = shortcode_atts(['limit' => 0], $atts, 'gstat_top10');
+    $limit = max(0, (int) $atts['limit']);
     $lang = gstat_lang();
     $q = new WP_Query([
         'post_type' => ['page', 'statistik'],
@@ -510,7 +512,7 @@ add_shortcode('gstat_top10', function () {
         'orderby' => ['meta_value_num' => 'ASC', 'title' => 'ASC'],
     ]);
     if (!$q->have_posts()) return '';
-    $out = '<div style="margin-top:36px">'; $n = 0;
+    $rows = []; $n = 0;
     while ($q->have_posts()) {
         $q->the_post(); $id = get_the_ID();
         $item_lang = get_post_meta($id, '_gstat_lang', true) ?: 'en';
@@ -533,7 +535,7 @@ add_shortcode('gstat_top10', function () {
             ? gstat_numlink($stat_url, $number, $title . ': ' . $number)
               . ($caption ? ' ' . esc_html($caption) : '')
             : esc_html(get_the_excerpt($id));
-        $out .= '<section class="chap"><div class="chaphead">'
+        $rows[] = '<section class="chap"><div class="chaphead">'
             . '<span class="num">' . esc_html(sprintf('%02d', $n)) . '</span>'
             . '<span class="tt"><strong><a href="' . esc_url(get_permalink($id)) . '">'
             . esc_html($title) . '</a></strong>'
@@ -543,6 +545,19 @@ add_shortcode('gstat_top10', function () {
     }
     wp_reset_postdata();
     if (!$n) return '';
+    $out = '<div style="margin-top:36px">';
+    if ($limit && $n > $limit) {
+        /* Arsip Top 10 (pemilik, 2026-12-23): tampil 10 baris pertama,
+           sisanya di balik read more. <details> tanpa JS, tautan tetap
+           ada di HTML untuk perayap. */
+        $out .= implode('', array_slice($rows, 0, $limit));
+        $more = $lang === 'id' ? 'Baca selengkapnya' : 'Read more';
+        $out .= '<details class="gstat-more"><summary>' . esc_html($more)
+            . ' <span aria-hidden="true">↓</span></summary>'
+            . implode('', array_slice($rows, $limit)) . '</details>';
+    } else {
+        $out .= implode('', $rows);
+    }
     return $out . '</div>';
 });
 
@@ -842,13 +857,13 @@ function gstat_post_lang($post) {
 function gstat_labels($lang) {
     return $lang === 'id' ? [
         'info' => 'Info', 'expand' => 'Perbesar', 'menu' => 'Menu',
-        'csv' => 'Unduh CSV', 'cite' => 'Kutip angka ini',
+        'csv' => 'Unduh CSV', 'cite' => 'Kutipan siap tempel',
         'link' => 'Salin tautan', 'embed' => 'Sematkan',
         'copy_embed' => 'Salin kode semat', 'copied' => 'Tersalin',
         'close' => 'Tutup', 'info_title' => 'Metodologi & sumber',
         'key_figure' => 'Angka utama', 'updated' => 'Diperbarui',
-        'embed_title' => 'Sematkan data ini',
-        'embed_subtitle' => 'Gratis dikutip dan disematkan. Judul menaut ke artikel, GARUDA /stat menaut ke homepage.',
+        'embed_title' => 'Data siap disematkan',
+        'embed_subtitle' => 'Data penting yang layak dikutip, bebas disematkan. Judul menaut ke artikel, GARUDA /stat menaut ke homepage.',
         'embed_preview' => 'Pratinjau di situs Anda', 'embed_site' => 'situs-anda.com',
         'embed_width' => 'Lebar', 'embed_height' => 'Tinggi', 'embed_theme' => 'Tema',
         'embed_responsive' => 'Responsif', 'embed_compact' => 'Ringkas', 'embed_wide' => 'Lebar',
@@ -860,13 +875,13 @@ function gstat_labels($lang) {
         'source' => 'Sumber',
     ] : [
         'info' => 'Info', 'expand' => 'Expand', 'menu' => 'Menu',
-        'csv' => 'Download CSV', 'cite' => 'Cite this figure',
+        'csv' => 'Download CSV', 'cite' => 'Ready-to-paste citation',
         'link' => 'Copy link', 'embed' => 'Embed',
         'copy_embed' => 'Copy embed code', 'copied' => 'Copied',
         'close' => 'Close', 'info_title' => 'Methodology & sources',
         'key_figure' => 'Key figure', 'updated' => 'Updated',
-        'embed_title' => 'Embed this data',
-        'embed_subtitle' => 'Free to cite and embed. The title links to the article, GARUDA /stat links home.',
+        'embed_title' => 'Data ready to embed',
+        'embed_subtitle' => 'Important data worth citing, free to embed. The title links to the article, GARUDA /stat links home.',
         'embed_preview' => 'Preview on your site', 'embed_site' => 'your-site.com',
         'embed_width' => 'Width', 'embed_height' => 'Height', 'embed_theme' => 'Theme',
         'embed_responsive' => 'Responsive', 'embed_compact' => 'Compact', 'embed_wide' => 'Wide',
@@ -1187,10 +1202,10 @@ add_action('template_redirect', function () {
     $attribution = $lang === 'id'
         ? '<a href="' . esc_url(get_permalink($post)) . '" target="_blank" rel="noopener">'
             . esc_html(get_the_title($post)) . '</a> by <a href="' . esc_url(home_url('/'))
-            . '" target="_blank" rel="noopener">GARUDA /stat</a> — data ini bebas dikutip dan disematkan.'
+            . '" target="_blank" rel="noopener">GARUDA /stat</a> — data penting yang layak dikutip dan bebas disematkan.'
         : '<a href="' . esc_url(get_permalink($post)) . '" target="_blank" rel="noopener">'
             . esc_html(get_the_title($post)) . '</a> by <a href="' . esc_url(home_url('/'))
-            . '" target="_blank" rel="noopener">GARUDA /stat</a> — free to cite and embed.';
+            . '" target="_blank" rel="noopener">GARUDA /stat</a> — important data worth citing, free to embed.';
     status_header(200);
     header('Content-Type: text/html; charset=UTF-8');
     header('X-Robots-Tag: noindex, nofollow');
@@ -1363,7 +1378,7 @@ function gstat_cite_button_html($post) {
     if (!get_theme_mod('gstat_cite_button', 1)) return '';
     $lang = gstat_post_lang($post);
     $cite = gstat_cite_text($post);
-    $label = $lang === 'id' ? 'Kutip angka ini' : 'Cite this figure';
+    $label = $lang === 'id' ? 'Kutipan siap tempel' : 'Ready-to-paste citation';
     $copied = $lang === 'id' ? 'Tersalin' : 'Copied';
     return '<p class="gstat-cite"><button type="button" class="gstat-cite-btn" data-gstat-cite="'
         . esc_attr($cite) . '" data-copied-label="' . esc_attr($copied) . '">'
@@ -1954,7 +1969,7 @@ add_action('wp_dashboard_setup', function () {
         echo '<p><a class="button button-primary" href="' . esc_url(admin_url('post-new.php?post_type=statistik')) . '">Statistik baru</a> '
             . '<a class="button" href="' . esc_url(admin_url('post-new.php?post_type=news')) . '">News baru</a> '
             . '<a class="button" href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener">Lihat situs</a></p>';
-        echo '<p>Cara posting: isi meta box <strong>Hero Statistik</strong>, lalu badan halaman dengan blok biasa. Pola siap sisip ada di penyisip blok kategori <strong>Garuda /stat</strong> (Angka kunci, FAQ, Metodologi, References, kerangka utuh). Penjelajah data dan tabel angka kunci otomatis punya ikon Info/Perbesar/Menu (CSV, kutip, salin tautan, sematkan dengan atribusi dua tautan). Halaman peringkat ditandai <strong>Top 10</strong> di meta box Hero Statistik agar otomatis tampil di seksi Top 10 homepage dan arsipnya.</p>';
+        echo '<p>Cara posting: isi meta box <strong>Hero Statistik</strong>, lalu badan halaman dengan blok biasa. Pola siap sisip ada di penyisip blok kategori <strong>Garuda /stat</strong> (Angka kunci, FAQ, Metodologi, References, kerangka utuh). Penjelajah data dan tabel angka kunci otomatis punya ikon Info/Perbesar/Menu (CSV, kutipan siap tempel, salin tautan, sematkan dengan atribusi dua tautan). Halaman peringkat ditandai <strong>Top 10</strong> di meta box Hero Statistik agar otomatis tampil di seksi Top 10 homepage dan arsipnya.</p>';
         echo gstat_checklist_html();
     });
 });
@@ -1972,14 +1987,14 @@ add_action('customize_register', function ($wp_customize) {
     $wp_customize->add_control('gstat_hero_brand_suffix', ['label' => 'Akhiran brand hero (aksen)', 'section' => 'gstat', 'type' => 'text',
         'description' => 'Ditampilkan berwarna aksen sesudah brand kecil hero, misalnya "/report".']);
     $wp_customize->add_setting('gstat_cite_button', ['default' => 1, 'sanitize_callback' => 'absint']);
-    $wp_customize->add_control('gstat_cite_button', ['label' => 'Tombol "Kutip angka ini" di statistik', 'section' => 'gstat', 'type' => 'checkbox',
+    $wp_customize->add_control('gstat_cite_button', ['label' => 'Tombol "Kutipan siap tempel" di statistik', 'section' => 'gstat', 'type' => 'checkbox',
         'description' => 'Tombol kecil otomatis sebelum References; klik menyalin kutipan berisi judul, nama situs, tanggal pembaruan, dan URL.']);
     $wp_customize->add_setting('gstat_cite_name', ['default' => '', 'sanitize_callback' => 'sanitize_text_field']);
     $wp_customize->add_control('gstat_cite_name', ['label' => 'Nama situs untuk kutipan', 'section' => 'gstat', 'type' => 'text',
         'description' => 'Kosong = nama situs dari Pengaturan Umum.']);
     $wp_customize->add_setting('gstat_tools', ['default' => 1, 'sanitize_callback' => 'absint']);
     $wp_customize->add_control('gstat_tools', ['label' => 'Ikon kendali + sematkan di statistik', 'section' => 'gstat', 'type' => 'checkbox',
-        'description' => 'Ikon Info/Perbesar/Menu (Unduh CSV, Kutip angka ini, Salin tautan, Sematkan) otomatis di penjelajah data dan tabel angka kunci halaman statistik/pilar. Widget semat berisi baris atribusi dua tautan ke artikel dan homepage.']);
+        'description' => 'Ikon Info/Perbesar/Menu (Unduh CSV, Kutipan siap tempel, Salin tautan, Sematkan) otomatis di penjelajah data dan tabel angka kunci halaman statistik/pilar. Widget semat berisi baris atribusi dua tautan ke artikel dan homepage.']);
     $wp_customize->add_setting('gstat_accent', ['default' => '#f48120', 'sanitize_callback' => 'sanitize_hex_color']);
     $wp_customize->add_control(new WP_Customize_Color_Control($wp_customize, 'gstat_accent',
         ['label' => 'Warna aksen', 'section' => 'gstat']));

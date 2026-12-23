@@ -2,6 +2,16 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.57 — 2026-12-23
+
+- Mobile tables fit proportionally: 3-4 column tables use the full phone width with percentage column proportions instead of a minimum width that cut off the right columns; long words wrap cleanly, no horizontal swipe needed.
+- Back-to-top button: fixed bottom-right, appears after scrolling, smooth scroll (respects prefers-reduced-motion), bilingual aria-label.
+- Citation wording sweep: imperative "Cite this figure" / "Kutip angka ini" becomes "Ready-to-paste citation" / "Kutipan siap tempel", embed box becomes "Data ready to embed" / "Data siap disematkan", footer "Cited & Embedded" / "Dikutip & Disematkan" — important data worth citing, never an order.
+
+## 1.0.56 — 2026-12-23
+
+- Top 10 archives (EN /top-10/, ID /10-teratas/) show the first 10 rankings; the rest sit behind a no-JS "Read more" / "Baca selengkapnya" details toggle, links still present in the HTML for crawlers. Homepage Top 10 section unchanged.
+
 ## 1.0.55 — 2026-12-23
 
 - Standard Garuda favicon bundled in theme assets (the exact same favicon-teal-32/192 and apple-touch-icon-teal files as Garuda Themes) and printed in wp_head; stays silent when a Site Icon is set in the dashboard so icons never double.
