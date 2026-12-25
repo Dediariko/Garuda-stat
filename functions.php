@@ -122,6 +122,19 @@ add_action('init', function () {
     register_post_meta('statistik', '_gstat_lang', ['show_in_rest' => true, 'single' => true, 'type' => 'string', 'auth_callback' => function () { return current_user_can('edit_posts'); }]);
 });
 
+/** Media edisi: PDF komprehensif + CSV dataset memang diunggah ke Media
+ *  (field dasbor menyuruh begitu), jadi mime-nya diizinkan eksplisit. */
+add_filter('upload_mimes', function ($mimes) {
+    $mimes['pdf'] = 'application/pdf';
+    $mimes['csv'] = 'text/csv';
+    return $mimes;
+});
+add_filter('wp_check_filetype_and_ext', function ($data, $file, $filename) {
+    if (preg_match('/\.pdf$/i', $filename)) return ['ext' => 'pdf', 'type' => 'application/pdf', 'proper_filename' => $filename];
+    if (preg_match('/\.csv$/i', $filename)) return ['ext' => 'csv', 'type' => 'text/csv', 'proper_filename' => $filename];
+    return $data;
+}, 10, 3);
+
 /** Tabel tanpa outline proporsional: kelas gtable + jumlah kolom + aksen
  *  berputar, supaya CSS tema mengatur lebar kolom dan nilai selalu terlihat. */
 add_filter('the_content', function ($content) {
@@ -134,6 +147,11 @@ add_filter('the_content', function ($content) {
         $cols = max(1, count($heads));
         $classes = ['gtable', 'gstat-cols-' . $cols];
         if ($heads && $heads[0] === '#') $classes[] = 'gstat-hash-first';
+        /* Tabel lebar umum (pemilik, 2026-12-26): 6+ kolom yang bukan
+           tabel peringkat (# ...) tidak boleh memakai grid peringkat
+           26px — kolom pertamanya nama sektor/negara, bukan nomor.
+           Kelas gstat-wide membuat CSS menumpuknya berlabel di HP. */
+        if ($cols >= 6 && (!$heads || $heads[0] !== '#')) $classes[] = 'gstat-wide';
         $last = $heads ? end($heads) : '';
         if (preg_match('/value|nilai|rank|visits|change|share|users|reachable|reach|figure/i', $last)) $classes[] = 'gstat-num-last';
         if (preg_match('/class="([^"]*)"/', $attrs, $cm)) {
@@ -216,7 +234,7 @@ add_action('init', function () {
     foreach (['_gstat_homepage', '_gstat_homepage_order', '_gstat_card_desc', '_gstat_card_accent',
               '_gstat_unpublished', '_gstat_unpublished_title', '_gstat_unpublished_text',
               '_gstat_unpublished_order', '_gstat_pdf_url', '_gstat_pdf_edition', '_gstat_pdf_editions',
-              '_gstat_edition_of', '_gstat_edition_year'] as $key) {
+              '_gstat_edition_of', '_gstat_edition_year', '_gstat_dataset_csv'] as $key) {
         register_post_meta('statistik', $key, ['show_in_rest' => true, 'single' => true, 'type' => 'string',
             'auth_callback' => function () { return current_user_can('edit_posts'); }]);
     }
@@ -290,8 +308,9 @@ function gstat_pdf_edition_html($id = null) {
     $lang = get_post_meta($id, '_gstat_lang', true) ?: 'en';
     $head = $lang === 'id' ? 'Arsip edisi' : 'Edition archive';
     $word = $lang === 'id' ? 'Edisi PDF' : 'PDF edition';
-    $note = $lang === 'id' ? 'Bebas dikutip, tautan edisi lama tetap hidup di halaman ini.'
-                           : 'Free to cite; past-edition links stay live on this page.';
+    $archive_word = $lang === 'id' ? 'Arsip online' : 'Online archive';
+    $note = $lang === 'id' ? 'Setiap edisi tersimpan sebagai halaman arsip online dan PDF komprehensif. Tautan edisi lama tetap hidup di halaman ini.'
+                           : 'Every edition is kept as an online archive page and a comprehensive PDF. Past-edition links stay live on this page.';
     $accents = ['#FFD400', '#22D3EE', '#F472B6', '#8B5CF6', '#FB923C', '#28C840'];
     $cards = '';
     foreach ($items as $i => $item) {
@@ -314,7 +333,13 @@ function gstat_pdf_edition_html($id = null) {
             . ($big !== '' ? '<span class="gstat-ed-big">' . esc_html($big) . '</span>' : '')
             . ($item['metric'] !== '' ? '<span class="gstat-ed-metric">' . esc_html($item['metric']) . '</span>' : '')
             . $dir . '</a>'
+            /* Tautan arsip online tepat di dekat tautan edisi PDF (pemilik
+               2026-12-26): edisi dibaca online sebagai halaman arsip yang
+               tetap hidup, PDF komprehensifnya di sebelahnya. */
+            . '<span class="gstat-ed-links">'
+            . (!empty($item['page']) ? '<a class="gstat-ed-archive" href="' . esc_url($item['page']) . '">' . esc_html($archive_word) . ' ↗</a>' : '')
             . '<a class="gstat-ed-pdf" href="' . esc_url($item['url']) . '">' . esc_html($word . ($item['label'] && (string) $item['year'] !== $item['label'] ? ' · ' . $item['label'] : '')) . ' ↓</a>'
+            . '</span>'
             . '</div>';
     }
     /* Grafik perbandingan antar tahun dari dataset edisi: hanya metrik yang
@@ -506,7 +531,7 @@ add_shortcode('gstat_top10', function ($atts) {
     $q = new WP_Query([
         'post_type' => ['page', 'statistik'],
         'post_status' => 'publish',
-        'posts_per_page' => 24,
+        'posts_per_page' => 60,
         'meta_query' => [['key' => '_gstat_top10', 'value' => '1']],
         'meta_key' => '_gstat_top10_order',
         'orderby' => ['meta_value_num' => 'ASC', 'title' => 'ASC'],
@@ -1398,6 +1423,85 @@ add_filter('the_content', function ($content) {
 }, 20);
 
 
+/** Blok unduh CSV + salin sitasi (pilot TikTok EN+ID, pemilik 2026-12-25):
+ *  hanya tampil bila meta _gstat_dataset_csv diisi URL berkas CSV tabel
+ *  angka kunci (kolom metric,value,unit,date,source,type,source_url).
+ *  Kompilasi Garuda /stat berlisensi CC BY 4.0 dengan atribusi ke halaman
+ *  ini; angka asli tetap milik sumbernya dan disebut per baris di CSV.
+ *  Schema Dataset di bawah dari meta yang sama. */
+function gstat_dataset_csv_url($post) {
+    return esc_url_raw((string) get_post_meta($post->ID, '_gstat_dataset_csv', true));
+}
+function gstat_dataset_block_html($post) {
+    $csv = gstat_dataset_csv_url($post);
+    if (!$csv) return '';
+    $lang = gstat_post_lang($post);
+    $L = gstat_labels($lang);
+    $copy_label = $lang === 'id' ? 'Salin sitasi' : 'Copy citation';
+    $copied = $lang === 'id' ? 'Tersalin' : 'Copied';
+    $license_url = $lang === 'id'
+        ? 'https://creativecommons.org/licenses/by/4.0/deed.id'
+        : 'https://creativecommons.org/licenses/by/4.0/';
+    $note = $lang === 'id'
+        ? 'CSV berisi tabel angka kunci di atas, sumber dan jenis angka disebut per baris. Kompilasi Garuda /stat berlisensi <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — atribusi ke halaman ini. Angka asli tetap milik sumbernya.'
+        : 'The CSV holds the key-figures table above, with the source and figure type named on every row. The Garuda /stat compilation is licensed <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — attribute this page. The underlying figures remain their sources\' own.';
+    return '<div class="gstat-dataset"><div class="gstat-dataset-actions">'
+        . '<a class="gstat-dataset-btn" href="' . esc_url($csv) . '" download>' . esc_html($L['csv']) . '</a>'
+        . '<button type="button" class="gstat-dataset-btn" data-gstat-cite="' . esc_attr(gstat_cite_text($post))
+        . '" data-copied-label="' . esc_attr($copied) . '">' . esc_html($copy_label) . '</button>'
+        . '</div><p class="gstat-dataset-note">' . $note . '</p></div>';
+}
+add_filter('the_content', function ($content) {
+    if (is_admin() || !is_singular()) return $content;
+    $post = get_post();
+    if (!$post || !gstat_is_stat_page($post)) return $content;
+    if (strpos($content, 'gstat-dataset') !== false) return $content;
+    $block = gstat_dataset_block_html($post);
+    if (!$block) return $content;
+    // Tepat sesudah tabel angka kunci (tabel pertama isi halaman).
+    if (preg_match('/<figure[^>]*class="[^"]*wp-block-table[^"]*"[^>]*>.*?<\/figure>/s', $content, $m, PREG_OFFSET_CAPTURE)) {
+        $end = $m[0][1] + strlen($m[0][0]);
+        return substr($content, 0, $end) . $block . substr($content, $end);
+    }
+    if (preg_match('/<table\b.*?<\/table>/s', $content, $m, PREG_OFFSET_CAPTURE)) {
+        $end = $m[0][1] + strlen($m[0][0]);
+        return substr($content, 0, $end) . $block . substr($content, $end);
+    }
+    return $content;
+}, 16);
+/** Schema Dataset untuk halaman ber-CSV (Google Dataset Search). */
+add_action('wp_head', function () {
+    if (!is_singular(['page', 'statistik'])) return;
+    $post = get_queried_object();
+    if (!$post || !gstat_is_stat_page($post)) return;
+    $csv = gstat_dataset_csv_url($post);
+    if (!$csv) return;
+    $lang = gstat_post_lang($post);
+    $dataset = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Dataset',
+        '@id' => get_permalink($post) . '#dataset',
+        'name' => get_the_title($post),
+        'description' => get_the_excerpt($post),
+        'url' => get_permalink($post),
+        'inLanguage' => $lang === 'id' ? 'id-ID' : 'en',
+        'datePublished' => get_the_date('c', $post),
+        'dateModified' => get_the_modified_date('c', $post),
+        'license' => 'https://creativecommons.org/licenses/by/4.0/',
+        'isAccessibleForFree' => true,
+        'creator' => ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'],
+        'publisher' => ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'],
+        'distribution' => [[
+            '@type' => 'DataDownload',
+            'contentUrl' => $csv,
+            'encodingFormat' => 'text/csv',
+        ]],
+    ];
+    echo '<script type="application/ld+json">'
+        . wp_json_encode($dataset, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        . '</script>' . "\n";
+});
+
 /** Sistem Top 10 per metrik (pemilik, 2026-12-21): satu dataset JSON di
  *  meta _gstat_top10_data halaman Top 10 — kelompok per jenis metrik,
  *  peringkat dihitung tema hanya di dalam metrik yang sama, metrik
@@ -1547,9 +1651,10 @@ function gstat_schema_faq($content) {
 }
 
 add_action('wp_head', function () {
-    if (!is_singular(['page', 'statistik', 'news'])) return;
+    if (!is_singular(['page', 'statistik', 'news']) || is_front_page()) return; // homepage: schema WebSite+Organization milik hook schema dasar
     if (get_post_meta(get_queried_object_id(), '_gstat_schema_override', true)) return; // override ditangani hook lain
     $post = get_queried_object();
+    if ($post->post_name === 'id') return; // homepage ID: schema milik hook schema dasar
     if ($post->post_type === 'page' && !get_post_meta($post->ID, '_gstat_explorer', true) && !get_post_meta($post->ID, '_gstat_top10_data', true)) {
         // Halaman biasa (About/Contact/legal): WebPage, AboutPage, atau ContactPage.
         $slug = $post->post_name;
@@ -1771,9 +1876,10 @@ function gstat_pdf_editions_field($post) {
     echo '<p><label for="_gstat_pdf_editions"><strong>Dataset edisi tahunan (kartu angka otomatis di bawah hero)</strong></label><br>'
         . '<textarea id="_gstat_pdf_editions" name="_gstat_pdf_editions" rows="5" style="width:100%;font-family:monospace;font-size:12px">'
         . esc_textarea($value) . '</textarea>'
-        . '<span class="description">Dataset edisi: satu baris per edisi, tema merender kartu angka mini otomatis di awal halaman. JSON: [{"year":2026,"label":"Desember 2026","value":240,"display":"240 jt","metric":"jangkauan iklan dewasa","page":"https://.../halaman-edisi/","url":"https://.../slug-edisi-2026-12.pdf"}] — value angka utama untuk arah naik/turun vs edisi sebelumnya (dihitung tema), display teks angkanya, metric label metriknya, page URL halaman edisi penuhnya (kartu menaut ke halaman edisi, tautan PDF tetap terpisah; kosong = kartu menaut PDF). Halaman edisi masa lalu adalah halaman penuh terindeks canonical sendiri menarget kata kunci tahunnya, bukan duplikat halaman hidup. Atau baris teks: 2026 | Desember 2026 | https://...pdf | 240 | 240 jt | jangkauan iklan dewasa. Tambahkan baris tahun baru di daftar ini, jangan menimpa edisi lama: daftar tampil di awal halaman tepat di bawah hero, terbaru dulu, dan tautan edisi masa lalu tetap hidup di halaman yang sama. Unggah PDF ke Media dulu, nama file konsisten slug-edisi-YYYY-MM.pdf.</span></p>';
+        . '<span class="description">Dataset edisi: satu baris per edisi, tema merender kartu angka mini otomatis di awal halaman. JSON: [{"year":2026,"label":"Desember 2026","value":240,"display":"240 jt","metric":"jangkauan iklan dewasa","page":"https://.../halaman-edisi/","url":"https://.../slug-edisi-2026-12.pdf"}] — value angka utama untuk arah naik/turun vs edisi sebelumnya (dihitung tema), display teks angkanya, metric label metriknya, page URL halaman arsip online edisi itu (tautan Arsip online tampil tepat di dekat tautan Edisi PDF di kaki kartu; PDF edisi komprehensif seperti artikelnya, bukan ringkasan). Halaman edisi masa lalu adalah halaman penuh terindeks canonical sendiri menarget kata kunci tahunnya, bukan duplikat halaman hidup. Atau baris teks: 2026 | Desember 2026 | https://...pdf | 240 | 240 jt | jangkauan iklan dewasa. Tambahkan baris tahun baru di daftar ini, jangan menimpa edisi lama: daftar tampil di awal halaman tepat di bawah hero, terbaru dulu, dan tautan edisi masa lalu tetap hidup di halaman yang sama. Unggah PDF ke Media dulu, nama file konsisten slug-edisi-YYYY-MM.pdf.</span></p>';
     gstat_field($post->ID, '_gstat_pdf_url', 'URL PDF edisi terakhir (cadangan lama)', 'Hanya dipakai bila daftar edisi tahunan di atas kosong.');
     gstat_field($post->ID, '_gstat_pdf_edition', 'Label edisi terakhir (cadangan lama)', 'Contoh: Desember 2026 (ID) atau December 2026 (EN).');
+    gstat_field($post->ID, '_gstat_dataset_csv', 'URL CSV tabel angka kunci (unduh + sitasi)', 'Unggah CSV ke Media, tempel URL-nya. Blok Unduh CSV · Salin sitasi tampil di bawah tabel angka kunci dan schema Dataset menunjuk berkas ini. Kolom: metric,value,unit,date,source,type,source_url — dibangkitkan dari tabel yang sama, bangkitkan ulang setiap tabel berubah. Kompilasi berlisensi CC BY 4.0, angka asli milik sumbernya per baris. Kosong = tidak tampil.');
 }
 
 function gstat_news_box($post) {
@@ -1839,6 +1945,7 @@ add_action('save_post', function ($post_id) {
             if (isset($_POST[$key])) update_post_meta($post_id, $key, sanitize_text_field(wp_unslash($_POST[$key])));
         }
         if (isset($_POST['_gstat_pdf_url'])) update_post_meta($post_id, '_gstat_pdf_url', esc_url_raw(wp_unslash($_POST['_gstat_pdf_url'])));
+        if (isset($_POST['_gstat_dataset_csv'])) update_post_meta($post_id, '_gstat_dataset_csv', esc_url_raw(wp_unslash($_POST['_gstat_dataset_csv'])));
         if (isset($_POST['_gstat_pdf_editions'])) {
             $raw_editions = trim(wp_unslash($_POST['_gstat_pdf_editions']));
             // Normalisasi ke JSON bersih; baris teks tahun|label|url juga diterima.
@@ -2536,15 +2643,7 @@ add_action('template_redirect', function () {
     exit;
 }, 0);
 
-/** Daftarkan sitemap News di robots.txt, di samping sitemap utama yang
- *  ditambahkan WordPress. Tidak dobel bila sudah terdaftar. */
-add_filter('robots_txt', function ($output) {
-    $line = 'Sitemap: ' . home_url('/news-sitemap.xml');
-    if (strpos($output, $line) === false) {
-        $output = rtrim($output) . "\n" . $line . "\n";
-    }
-    return $output;
-});
+/* Sitemap News tidak didaftarkan di robots.txt selama kosong (tanpa News <48 jam); endpoint /news-sitemap.xml tetap ada. 2026-12-25 */
 
 /** Favicon standar Garuda 1.0.55: berkas yang sama persis dengan Garuda
  *  Themes (favicon-teal-32/192 + apple-touch-icon-teal 180), dibundel di

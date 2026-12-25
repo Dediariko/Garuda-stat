@@ -2,6 +2,36 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.64 — 2026-12-26
+
+- News image spacing: the News hero image no longer touches the lead above or the body text below (hero margins 26px/34px, 22px/30px on phones); body figures get 34px margins (28px on phones) with a muted 13px caption set 10px under the image, aligned with the text column.
+
+## 1.0.63 — 2026-12-26
+
+- Wide-table mobile grid correction: the third value column of `gstat-wide` tables no longer collapses to a narrow strip on phones (grid-template-areas fix on top of 1.0.62).
+
+## 1.0.62 — 2026-12-26
+
+- Wide non-ranking tables (6+ columns without a `#` rank column, e.g. sector-by-year tables) get a `gstat-wide` class: first column 30% on desktop; on phones each row becomes a block with the name full-width and values labelled by column name in two columns — words no longer break letter by letter. Ranking tables and proportional 3–4 column tables unchanged.
+
+## 1.0.61 — 2026-12-26
+
+- Online edition archive: an explicit "Online archive / Arsip online" link sits right beside the "PDF edition / Edisi PDF" link at the foot of the edition card; the archive note names the online archive page plus the comprehensive PDF.
+- Media mime allowance for comprehensive edition PDFs and dataset CSVs (`upload_mimes` + `wp_check_filetype_and_ext`).
+- Dashboard dataset-edition field help aligned: page = online archive page URL, comprehensive PDF like the article itself.
+
+## 1.0.60 — 2026-12-26
+
+- CSV download + copy citation: a "Download CSV · Copy citation" / "Unduh CSV · Salin sitasi" block under the key-figures table, shown only when the `_gstat_dataset_csv` dashboard/REST meta holds the CSV URL. The CSV is generated from the page's own key-figures table (metric, value, unit, date, source, type, source_url); the GARUDA /stat compilation is licensed CC BY 4.0 with attribution to the page, underlying figures remain their sources' own.
+- Dataset + DataDownload (`text/csv`) schema with the CC BY 4.0 licence from the same meta; the older citation button before References no longer doubles on dataset pages.
+
+## 1.0.58–1.0.59 — 2026-12-25
+
+No per-version work report survives for these two releases; the entries below are written from the file diff between 1.0.57 and the verified 1.0.59 backup, without inventing a split between them.
+
+- Homepage schema guard: the article-schema hook skips the front page and the Indonesian homepage (`id`), whose WebSite + Organization schema belongs to the base schema hook — no duplicate schema on homepages.
+- The News sitemap is no longer registered in robots.txt while it is empty (no News younger than 48 hours); the `/news-sitemap.xml` endpoint itself stays.
+
 ## 1.0.57 — 2026-12-23
 
 - Mobile tables fit proportionally: 3-4 column tables use the full phone width with percentage column proportions instead of a minimum width that cut off the right columns; long words wrap cleanly, no horizontal swipe needed.

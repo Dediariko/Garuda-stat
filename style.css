@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.57
+Version: 1.0.64
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -527,6 +527,14 @@ table.gstat-cols-6 td small{overflow-wrap:anywhere}
 .gstat-cite-btn{background:transparent;border:1px solid rgba(148,184,220,.35);border-radius:8px;color:#a9bccd;font-size:13px;line-height:1.4;padding:8px 14px;cursor:pointer}
 .gstat-cite-btn:hover{color:#fff;border-color:rgba(148,184,220,.7)}
 .gstat-cite-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+/* Blok unduh CSV + salin sitasi di bawah tabel angka kunci (pilot TikTok, 2026-12-25) */
+.gstat-dataset{border-top:1px solid rgba(148,184,220,.2);margin:18px 0 8px;padding:16px 2px 4px}
+.gstat-dataset-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gstat-dataset-btn{display:inline-block;background:transparent;border:1px solid rgba(148,184,220,.35);border-radius:8px;color:#a9bccd;font-size:13px;line-height:1.4;padding:8px 14px;cursor:pointer;text-decoration:none}
+.gstat-dataset-btn:hover{color:#fff;border-color:rgba(148,184,220,.7)}
+.gstat-dataset-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.gstat-dataset-note{color:#8fa6bc;font-size:12.5px;line-height:1.6;margin:10px 0 0;max-width:62ch}
+.gstat-dataset-note a{color:#7dd3fc;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:rgba(111,211,204,.55);text-underline-offset:3px}
 
 /* Metrik penjelajah data lebih kecil & kompak (pemilik, 2026-12-21) */
 .metrics{gap:4px 28px;margin:32px 0}
@@ -683,6 +691,11 @@ body.gstat-lock{overflow:hidden}
 .gstat-ed-card:hover .gstat-ed-pdf{color:#FB923C}
 .gstat-ed-main{display:flex;flex-direction:column;gap:2px;text-decoration:none;border-bottom:0!important}
 .gstat-pdfbar a.gstat-ed-pdf{text-decoration:none}
+/* Arsip online di dekat edisi PDF: dua tautan sejajar di kaki kartu edisi */
+.gstat-ed-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+.gstat-ed-links a{margin-top:0}
+.gstat-pdfbar a.gstat-ed-archive{font-size:12px;font-weight:700;color:#dbe7f2;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:rgba(111,211,204,.55);text-decoration-thickness:1px;text-underline-offset:3px}
+.gstat-pdfbar a.gstat-ed-archive:hover{color:#fff;text-decoration-color:#FB923C}
 @media(max-width:560px){.gstat-ed-card{min-width:calc(50% - 5px);flex:1 1 calc(50% - 5px)}.gstat-ed-big{font-size:22px}}
 .gstat-ed-chart-wrap{width:100%;margin-top:30px;padding-top:26px;border-top:1px solid rgba(148,184,220,.16)}
 .gstat-ed-chart-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -958,3 +971,53 @@ table.gstat-cols-4.gstat-hash-first th:first-child,table.gstat-cols-4.gstat-hash
 .gstat-gotop:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
 @media(max-width:560px){.gstat-gotop{right:14px;bottom:14px;width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.gstat-gotop{transition:none}}
+
+/* Tabel lebar umum 6+ kolom, bukan peringkat (pemilik, 2026-12-26,
+   preseden screenshot e-commerce: "E-commerce"/"Mobilitas & pesan-antar"
+   pecah per huruf di kolom 26px grid peringkat). Tabel peringkat
+   gstat-hash-first tetap grid rank/nama/nilai. Tabel umum: desktop
+   kolom pertama lebar nama, HP tiap baris blok — nama selebar baris,
+   nilai berlabel nama kolom dua kolom, kata tidak pecah per huruf. */
+table.gtable.gstat-wide th,table.gtable.gstat-wide td{width:auto}
+table.gtable.gstat-wide th:first-child,table.gtable.gstat-wide td:first-child{width:30%}
+@media(max-width:560px){
+table.gtable.gstat-wide{display:block;font-size:13.5px}
+table.gtable.gstat-wide thead{display:none}
+table.gtable.gstat-wide tbody{display:block}
+table.gtable.gstat-wide tbody tr{
+  display:grid;grid-template-columns:1fr 1fr;grid-template-areas:none;column-gap:20px;row-gap:10px;
+  align-items:start;padding:14px 2px 14px 12px;
+  border-bottom:1px solid rgba(217,217,217,.14);
+  border-left:2px solid var(--acc,#FB923C)}
+table.gtable.gstat-wide tbody td:nth-child(n){
+  grid-area:auto;border:0;padding:0;min-width:0;width:auto!important;
+  background:transparent!important;color:#dbe7f2;font-size:13.5px;
+  font-weight:400;text-align:left;white-space:normal;
+  overflow-wrap:break-word;word-break:normal;hyphens:none}
+table.gtable.gstat-wide tbody td::before{
+  content:attr(data-label);display:block;color:#8fa6bc;font-size:10px;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  line-height:1.5;margin-bottom:2px}
+table.gtable.gstat-wide tbody td:first-child{
+  grid-column:1/-1;border-left:0;padding-left:0;color:#fff;
+  font-size:15px;font-weight:700}
+table.gtable.gstat-wide tbody td:first-child small{font-weight:400}
+}
+
+/* Ruang gambar–teks (pemilik, 2026-12-26, preseden screenshot News
+   ChatGPT: "beri space agar tidak menempel, terlihat rapi").
+   Hero News sebelumnya margin 0: menempel ke lead di atasnya dan ke
+   paragraf pertama badan di bawahnya. Gambar badan artikel dan
+   caption-nya diberi ruang napas yang sama di semua artikel. */
+.news-hero{margin:26px 0 34px}
+.news-hero figcaption{padding:10px 0 0}
+.entry-content figure{margin:34px 0}
+.entry-content figure img,.entry-content p>img{display:block}
+.entry-content figcaption{color:#8fa6bc;font-size:13px;line-height:1.55;margin-top:10px;max-width:65ch}
+@media(min-width:561px){
+.news-hero{margin:30px auto 38px;padding:0 24px}
+}
+@media(max-width:560px){
+.news-hero{margin:22px 0 30px}
+.entry-content figure{margin:28px 0}
+}
