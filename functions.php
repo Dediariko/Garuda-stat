@@ -2773,7 +2773,27 @@ add_action('template_redirect', function () {
     exit;
 }, 0);
 
-/* Sitemap News tidak didaftarkan di robots.txt selama kosong (tanpa News <48 jam); endpoint /news-sitemap.xml tetap ada. 2026-12-25 */
+/** Sitemap News didaftarkan di robots.txt hanya saat terisi (ada News
+ *  <48 jam, jendela yang sama dengan endpoint di atas); saat kosong
+ *  tidak didaftarkan agar tidak memicu peringatan sitemap kosong di
+ *  Search Console, endpoint /news-sitemap.xml tetap ada. 1.0.71 */
+add_filter('robots_txt', function ($output) {
+    $fresh = get_posts([
+        'post_type' => 'news', 'post_status' => 'publish',
+        'posts_per_page' => 1, 'fields' => 'ids',
+        'no_found_rows' => true, 'ignore_sticky_posts' => true,
+        'date_query' => [[
+            'column' => 'post_date_gmt',
+            'after' => gmdate('Y-m-d H:i:s', time() - 48 * HOUR_IN_SECONDS),
+            'before' => gmdate('Y-m-d H:i:s', time()),
+            'inclusive' => true,
+        ]],
+    ]);
+    if ($fresh) {
+        $output .= 'Sitemap: ' . home_url('/news-sitemap.xml') . "\n";
+    }
+    return $output;
+});
 
 /** Favicon standar Garuda 1.0.55: berkas yang sama persis dengan Garuda
  *  Themes (favicon-teal-32/192 + apple-touch-icon-teal 180), dibundel di
@@ -2782,7 +2802,7 @@ add_action('template_redirect', function () {
 add_action('wp_head', function () {
     if (has_site_icon()) return;
     $dir = get_template_directory_uri() . '/assets';
-    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-32.png') . '" sizes="32x32">' . "\n";
-    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-192.png') . '" sizes="192x192">' . "\n";
-    echo '<link rel="apple-touch-icon" href="' . esc_url($dir . '/apple-touch-icon-teal.png') . '">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-32.png') . '" type="image/png" sizes="32x32">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-192.png') . '" type="image/png" sizes="192x192">' . "\n";
+    echo '<link rel="apple-touch-icon" href="' . esc_url($dir . '/apple-touch-icon-teal.png') . '" sizes="180x180">' . "\n";
 }, 1);

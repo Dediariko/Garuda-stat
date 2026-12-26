@@ -2,6 +2,11 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.71 — 2026-12-27
+
+- News sitemap discovery: `/news-sitemap.xml` is now listed in `robots.txt` only while it actually contains News from the last 48 hours (the same window the endpoint serves); while empty it stays unlisted so Search Console does not raise an empty-sitemap warning, and the endpoint itself remains available. Previously it was never listed, even when populated.
+- Favicon declaration now matches Garuda Themes exactly: `type="image/png"` on the 32/192 icon links and `sizes="180x180"` on the apple-touch icon. Icon URLs and files unchanged (stable URL for Google).
+
 ## 1.0.70 — 2026-12-26
 
 - Homepage Top 10 list now shows only the first 10 rows, with the rest behind a "Read more / Baca selengkapnya" toggle — the same `<details>` pattern (no JavaScript, links stay in the HTML for crawlers) the Top 10 archive already used. The `[gstat_top10]` shortcode default limit is now 10; `limit="0"` still shows every row where that is wanted.
