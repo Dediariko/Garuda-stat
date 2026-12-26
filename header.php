@@ -14,7 +14,7 @@
 <nav id="menu" aria-label="<?php echo $gstat_lang === 'id' ? 'Menu utama' : 'Main menu'; ?>">
 <?php
 if (has_nav_menu($gstat_lang === 'id' ? 'primary_id' : 'primary')) {
-    wp_nav_menu(['theme_location' => $gstat_lang === 'id' ? 'primary_id' : 'primary', 'container' => false, 'items_wrap' => '%3$s', 'fallback_cb' => false]);
+    wp_nav_menu(['theme_location' => $gstat_lang === 'id' ? 'primary_id' : 'primary', 'container' => false, 'items_wrap' => '<ul class="menu">%3$s</ul>', 'fallback_cb' => false]);
 } elseif ($gstat_lang === 'id') {
     echo '<a href="' . esc_url(home_url('/id/')) . '">Beranda</a>';
     echo '<a href="' . esc_url(home_url('/statistik/')) . '">Statistik</a>';

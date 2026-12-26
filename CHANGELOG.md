@@ -2,6 +2,11 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.69 — 2026-12-26
+
+- Accessibility (PageSpeed desktop): the header menu now renders a valid `<ul><li>` list instead of orphan `<li>` items (the `items_wrap` no longer strips the `<ul>`; existing `display:contents` keeps the one-line menu look identical).
+- Contrast: the palette purple accent `#8B5CF6` (4.47:1 on the dark background, below the 4.5:1 text threshold for table values) is lightened to `#A78BFA` (6.96:1) in the theme and swept through stored table accents and homepage card accent meta (78 posts, dates unchanged). The desktop hero gradient is darkened so text over the featured image stays readable, and the scroll cue arrow no longer fades to 55% opacity.
+
 ## 1.0.68 — 2026-12-26
 
 - Footer credit link ("Garuda Website" in the © bar) now carries the signature dotted underline, so it is distinguishable inside the footer text by more than colour alone (PageSpeed/Lighthouse link-in-text-block). Hover and keyboard focus turn it orange. Credit text, destination, and locked footer unchanged.

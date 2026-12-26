@@ -138,7 +138,7 @@ add_filter('wp_check_filetype_and_ext', function ($data, $file, $filename) {
 /** Tabel tanpa outline proporsional: kelas gtable + jumlah kolom + aksen
  *  berputar, supaya CSS tema mengatur lebar kolom dan nilai selalu terlihat. */
 add_filter('the_content', function ($content) {
-    $colors = ['#FFD400', '#22D3EE', '#F472B6', '#8B5CF6', '#FB923C', '#28C840'];
+    $colors = ['#FFD400', '#22D3EE', '#F472B6', '#A78BFA', '#FB923C', '#28C840'];
     $i = 0;
     $content = preg_replace_callback('/<table\b([^>]*)>(.*?)<\/table>/s', function ($m) use (&$i, $colors) {
         $attrs = $m[1]; $inner = $m[2];
@@ -311,7 +311,7 @@ function gstat_pdf_edition_html($id = null) {
     $archive_word = $lang === 'id' ? 'Arsip online' : 'Online archive';
     $note = $lang === 'id' ? 'Setiap edisi tersimpan sebagai halaman arsip online dan PDF komprehensif. Tautan edisi lama tetap hidup di halaman ini.'
                            : 'Every edition is kept as an online archive page and a comprehensive PDF. Past-edition links stay live on this page.';
-    $accents = ['#FFD400', '#22D3EE', '#F472B6', '#8B5CF6', '#FB923C', '#28C840'];
+    $accents = ['#FFD400', '#22D3EE', '#F472B6', '#A78BFA', '#FB923C', '#28C840'];
     $cards = '';
     foreach ($items as $i => $item) {
         $prev = $items[$i + 1] ?? null;
@@ -1176,7 +1176,7 @@ add_action('template_redirect', function () {
        halaman, sel angka kunci seperti panel penjelajah. Cabang data
        eksklusif per jenis embed — bug lama menempelkan sel penjelajah
        sesudah baris tabel sehingga teks bertumpuk. */
-    $accents = ['#FFD400', '#22D3EE', '#F472B6', '#8B5CF6', '#FB923C', '#28C840'];
+    $accents = ['#FFD400', '#22D3EE', '#F472B6', '#A78BFA', '#FB923C', '#28C840'];
     $cells = [];
     $row_groups = [];
     $t10 = json_decode(get_post_meta($post->ID, '_gstat_top10_data', true), true);
@@ -1626,7 +1626,7 @@ add_shortcode('gstat_top10_table', function () {
     $lang = gstat_post_lang($post);
     $groups = gstat_top10_groups($post->ID);
     if (!$groups) return '';
-    $colors = ['#FFD400', '#22D3EE', '#F472B6', '#8B5CF6', '#FB923C', '#28C840'];
+    $colors = ['#FFD400', '#22D3EE', '#F472B6', '#A78BFA', '#FB923C', '#28C840'];
     $out = '';
     foreach ($groups as $g) {
         $out .= '<h3 class="gstat-t10-metric">' . esc_html($g['label']) . '</h3>';
@@ -1952,7 +1952,7 @@ function gstat_hero_box($post) {
             . '<span class="description">Kartu homepage dibuat otomatis dari angka besar, judul, dan deskripsi post ini. Hanya post terbit yang muncul.</span></p>';
         gstat_field($post->ID, '_gstat_homepage_order', 'Urutan kartu homepage', 'Angka urut kartu di homepage bahasa yang sama. Contoh: 1 tampil pertama, 2 kedua.');
         gstat_field($post->ID, '_gstat_card_desc', 'Deskripsi kartu homepage (opsional)', 'Satu baris pendek di bawah judul kartu. Contoh: Weekly users · OpenAI, 29 Sep 2026. Kosong = memakai excerpt post.');
-        gstat_field($post->ID, '_gstat_card_accent', 'Warna aksen kartu homepage (opsional)', 'Kode warna garis kiri kartu. Contoh: #FFD400, #22D3EE, #F472B6, #8B5CF6. Kosong = warna urutan bawaan tema.');
+        gstat_field($post->ID, '_gstat_card_accent', 'Warna aksen kartu homepage (opsional)', 'Kode warna garis kiri kartu. Contoh: #FFD400, #22D3EE, #F472B6, #A78BFA. Kosong = warna urutan bawaan tema.');
         $unp = get_post_meta($post->ID, '_gstat_unpublished', true) === '1';
         echo '<p><label for="_gstat_unpublished"><strong>Tampil di What companies don\'t publish</strong></label><br><select id="_gstat_unpublished" name="_gstat_unpublished">'
             . '<option value="1"' . selected($unp, true, false) . '>Ya, tampilkan di homepage</option>'

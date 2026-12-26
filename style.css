@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.68
+Version: 1.0.69
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -92,7 +92,7 @@ footer{padding:96px 28px 64px;text-align:center;color:#8fa6bc;font-size:13px}
 #home .hero .big{margin:32px 0 6px}
 .scrollcue{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;color:#c4d2e0;font-size:11px;letter-spacing:.42em;text-indent:.42em;padding:10px 18px;white-space:nowrap}
 .scrollcue .arrow{font-size:22px;line-height:1;letter-spacing:0;text-indent:0;color:#fff;animation:scrollcue 2.2s ease-in-out infinite}
-@keyframes scrollcue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(8px);opacity:1}}
+@keyframes scrollcue{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(8px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scrollcue .arrow{animation:none}}
 #home .wrap{max-width:980px}
 #home .sec{padding:190px 0 30px}
@@ -189,7 +189,7 @@ a.chaphead:hover .arr{color:#2DD4BF}
 .card,#home .card{border-top:0;border-left:3px solid #FFD400;padding:2px 0 2px 20px}
 #home .card:nth-child(2){border-left-color:#22D3EE}
 #home .card:nth-child(3){border-left-color:#F472B6}
-#home .card:nth-child(4){border-left-color:#8B5CF6}
+#home .card:nth-child(4){border-left-color:#A78BFA}
 #home .card:hover{border-left-color:#FB923C}
 .card .tag,.tag{color:#a9bccd;font-size:12px;letter-spacing:.22em;font-weight:500}
 .card .n,#home .card .n{color:#fff!important;font-size:44px;line-height:1.12;margin:6px 0 8px;letter-spacing:-.01em}
@@ -348,7 +348,7 @@ nav ul{display:contents}
 .keystats{margin:32px 0 8px}
 .keyrow{display:grid;grid-template-columns:34px 1fr auto;gap:16px;align-items:baseline;padding:16px 0 16px 16px;border-bottom:1px solid rgba(148,184,220,.18);border-left:3px solid #FFD400}
 .keyrow:nth-child(6n+2){border-left-color:#22D3EE}.keyrow:nth-child(6n+3){border-left-color:#F472B6}
-.keyrow:nth-child(6n+4){border-left-color:#8B5CF6}.keyrow:nth-child(6n+5){border-left-color:#FB923C}
+.keyrow:nth-child(6n+4){border-left-color:#A78BFA}.keyrow:nth-child(6n+5){border-left-color:#FB923C}
 .keyrow:nth-child(6n){border-left-color:#28C840}
 .keyrow .num{color:#8fa6bc;font-size:13px;font-variant-numeric:tabular-nums}
 .keyrow .tt strong{color:#fff;font-size:17px;line-height:1.4;font-weight:700}
@@ -429,7 +429,7 @@ button.metric{background:transparent;border:0;border-top:1px solid rgba(148,184,
 .entry-content .wp-block-column{border-left:3px solid #FFD400;padding-left:18px}
 .entry-content .wp-block-column:nth-child(6n+2){border-left-color:#22D3EE}
 .entry-content .wp-block-column:nth-child(6n+3){border-left-color:#F472B6}
-.entry-content .wp-block-column:nth-child(6n+4){border-left-color:#8B5CF6}
+.entry-content .wp-block-column:nth-child(6n+4){border-left-color:#A78BFA}
 .entry-content .wp-block-column p:first-child{font-size:36px;font-weight:800;color:#fff;line-height:1.1;margin:0 0 6px}
 .entry-content .wp-block-column h3{margin:0 0 6px;font-size:18px}
 .entry-content .wp-block-column p{font-size:14.5px}
@@ -898,7 +898,7 @@ table.gstat-cols-4.gstat-hash-first th:first-child,table.gstat-cols-4.gstat-hash
 .gstat-hero{text-align:left;min-height:calc(100vh - 82px);min-height:calc(100svh - 82px)}
 .gstat-hero-bg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
 .gstat-hero.has-hero-img{background-image:none}
-.gstat-hero.has-hero-img::before{left:0;right:0;bottom:0;height:auto;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,17,31,.94) 0%,rgba(7,17,31,.82) 38%,rgba(7,17,31,.38) 68%,rgba(7,17,31,.22) 100%),linear-gradient(0deg,rgba(7,17,31,.72) 0%,rgba(7,17,31,0) 42%)}
+.gstat-hero.has-hero-img::before{left:0;right:0;bottom:0;height:auto;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,17,31,.96) 0%,rgba(7,17,31,.90) 38%,rgba(7,17,31,.55) 68%,rgba(7,17,31,.35) 100%),linear-gradient(0deg,rgba(7,17,31,.80) 0%,rgba(7,17,31,0) 42%)}
 .gstat-hero>.ink{display:none}
 .gstat-hero-in{align-items:flex-start;justify-content:center;width:100%;max-width:1280px;margin:0 auto;padding:64px 96px 56px}
 .gstat-hero-brand{margin-top:0;color:#6FD3CC;letter-spacing:.08em;font-size:15px}
@@ -1043,3 +1043,11 @@ table.gtable.gstat-wide tbody td:first-child small{font-weight:400}
 .gstat-share-status:empty{display:none}
 @media(max-width:560px){.gstat-share{margin:16px 0 2px}.gstat-share-bottom{margin:36px 0 6px}}
 @media(prefers-reduced-motion:reduce){.gstat-share-btn{transition:none}}
+
+/* Aksesibilitas 1.0.69 (PageSpeed desktop pemilik, 2026-12-26):
+   menu header kini <ul><li> sah (items_wrap tidak lagi membuang ul),
+   li/ul display:contents di atas menjaga tampilan sebaris persis.
+   Aksen ungu palet #8B5CF6 (kontras 4,47:1 di latar gelap, di bawah
+   ambang 4,5:1 untuk teks nilai tabel) diterangkan ke #A78BFA
+   (6,96:1); gradasi hero desktop dipergelap agar teks di atas gambar
+   unggulan tetap terbaca; panah gulir tidak lagi meredup ke .55. */
