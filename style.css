@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.67
+Version: 1.0.68
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -851,8 +851,10 @@ footer{padding:0 28px;text-align:left;border-top:1px solid rgba(148,184,220,.16)
 .foot-col a{display:block;color:#a9bccd;font-size:13.5px;line-height:1.5;padding:4px 0;border:0}
 .foot-col a:hover{color:#fff}
 .foot-bar{max-width:880px;margin:0 auto;border-top:1px solid rgba(148,184,220,.12);padding:15px 0 22px;display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:12.5px;color:#7f93a8}
-.foot-bar a{color:#6FD3CC}
-.foot-bar a:hover{color:#FB923C}
+/* Tautan kredit di dalam teks footer: garis bawah titik khas Garuda wajib
+   tampil, bukan hanya beda warna — PageSpeed link-in-text-block (2026-12-26) */
+.foot-bar a{color:#6FD3CC;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:rgba(111,211,204,.55);text-decoration-thickness:1px;text-underline-offset:3px}
+.foot-bar a:hover,.foot-bar a:focus-visible{color:#FB923C;text-decoration-color:#FB923C}
 @media(max-width:640px){footer{padding:0 20px;margin-top:56px}.foot-in{grid-template-columns:1fr 1fr;padding:34px 0 26px;gap:24px 28px}.foot-brand{grid-column:1/-1}.foot-tag{max-width:38ch}}
 
 /* Tabel geser kiri-kanan di HP (pemilik, 2026-12-22): teks tabel tidak

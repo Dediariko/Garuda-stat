@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.68 — 2026-12-26
+
+- Footer credit link ("Garuda Website" in the © bar) now carries the signature dotted underline, so it is distinguishable inside the footer text by more than colour alone (PageSpeed/Lighthouse link-in-text-block). Hover and keyboard focus turn it orange. Credit text, destination, and locked footer unchanged.
+
 ## 1.0.67 — 2026-12-26
 
 - Top 10 backlink paragraph on statistics pages now splits into several paragraphs when the ranking titles are long, so every paragraph stays within the ≤35-word standard (nine pages were at 36–52 words). Links and meaning unchanged.
