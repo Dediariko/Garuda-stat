@@ -752,13 +752,19 @@ add_shortcode('gstat_unpublished', function () {
     return $out;
 });
 
-/** [gstat_stats_count] — angka hero homepage otomatis: total posting
- *  statistik publish EN+ID (draft tidak dihitung), label mengikuti bahasa
+/** [gstat_stats_count] — angka hero homepage otomatis: halaman statistik
+ *  hidup publish EN+ID (arsip edisi dan payung tahunan tidak dihitung, draft tidak dihitung), label mengikuti bahasa
  *  halaman, bulan/tahun mengikuti tanggal sekarang. */
 add_shortcode('gstat_stats_count', function () {
     $ids = get_posts(['post_type' => 'statistik', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids']);
     $n = 0;
-    foreach ($ids as $sid) { if (!get_post_meta($sid, '_gstat_edition_of', true)) $n++; }
+    foreach ($ids as $sid) {
+        $edition_of = (int) get_post_meta($sid, '_gstat_edition_of', true);
+        if ($edition_of && $edition_of !== $sid) continue; // arsip edisi, bukan halaman hidup
+        // Payung tahunan (Digital Indonesia YYYY) jenis terpisah dari halaman statistik hidup.
+        if (preg_match('/^digital-indonesia-\d{4}$/', get_post_field('post_name', $sid))) continue;
+        $n++;
+    }
     $lang = gstat_lang();
     $now = current_datetime();
     $months = $lang === 'id'
@@ -1677,16 +1683,38 @@ add_filter('the_content', function ($content) {
             foreach ($g['rows'] as $r) {
                 if (($r['slug'] ?? '') === $post->post_name) {
                     $title = get_post_meta($pg->ID, '_gstat_hero_title', true) ?: get_the_title($pg);
-                    $links[] = '<a href="' . esc_url(get_permalink($pg)) . '">' . esc_html($title) . '</a>';
+                    $links[] = ['title' => $title,
+                        'html' => '<a href="' . esc_url(get_permalink($pg)) . '">' . esc_html($title) . '</a>'];
                     break 2;
                 }
             }
         }
     }
     if (!$links) return $content;
-    $sentence = $lang === 'id'
-        ? '<p>Angka ini juga masuk peringkat ' . implode(' dan ', $links) . ', di kelompok metriknya sendiri.</p>'
-        : '<p>This figure also ranks in ' . implode(' and ', $links) . ', inside its own metric group.</p>';
+    /* Paragraf <=35 kata (standar /stat): judul peringkat panjang dipecah
+       menjadi beberapa paragraf, tautan dan makna tidak berubah. Anggaran
+       kata judul+penghubung 23, bingkai kalimat 9-10 kata. */
+    $chunks = []; $cur = []; $cur_words = 0;
+    foreach ($links as $link) {
+        $w = count(preg_split('/\s+/', trim($link['title'])));
+        if ($cur && $cur_words + 1 + $w > 23) { $chunks[] = $cur; $cur = []; $cur_words = 0; }
+        $cur_words += ($cur ? 1 : 0) + $w;
+        $cur[] = $link['html'];
+    }
+    if ($cur) $chunks[] = $cur;
+    $sentence = '';
+    foreach ($chunks as $i => $chunk) {
+        $joined = implode($lang === 'id' ? ' dan ' : ' and ', $chunk);
+        if ($lang === 'id') {
+            $sentence .= $i === 0
+                ? '<p>Angka ini juga masuk peringkat ' . $joined . ', di kelompok metriknya sendiri.</p>'
+                : '<p>Juga masuk peringkat ' . $joined . ', di kelompok metriknya sendiri.</p>';
+        } else {
+            $sentence .= $i === 0
+                ? '<p>This figure also ranks in ' . $joined . ', inside its own metric group.</p>'
+                : '<p>It also ranks in ' . $joined . ', inside its own metric group.</p>';
+        }
+    }
     if (preg_match('/<h2[^>]*>[^<]*(?:Methodology|Metodologi)[^<]*<\/h2>/i', $content, $m, PREG_OFFSET_CAPTURE)) {
         return substr($content, 0, $m[0][1]) . $sentence . substr($content, $m[0][1]);
     }

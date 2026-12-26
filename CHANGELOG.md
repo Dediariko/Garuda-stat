@@ -2,6 +2,11 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.67 — 2026-12-26
+
+- Top 10 backlink paragraph on statistics pages now splits into several paragraphs when the ranking titles are long, so every paragraph stays within the ≤35-word standard (nine pages were at 36–52 words). Links and meaning unchanged.
+- Homepage statistics count (`[gstat_stats_count]`) now counts living statistics pages correctly: edition archives are excluded, a living page whose edition meta points to itself still counts, and the annual umbrella (Digital Indonesia YYYY) stays a separate type. The homepage showed 120 while 122 living statistics pages were published.
+
 ## 1.0.66 — 2026-12-26
 
 - Dataset CSV note wording shortened to the ≤35-word paragraph standard: the English key-figures note goes from 37 to 30 words and the English ranking note from 41 to 34 words (counting the dash as a token); Indonesian notes already fit (31 and 34 words) and are unchanged. Meaning kept: source and figure type or date named per row, Garuda /stat compilation CC BY 4.0 with attribution to the page, figures remain their sources' own. Edition-archive banner and note already fit the standard and are unchanged.
