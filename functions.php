@@ -179,10 +179,14 @@ add_filter('the_content', function ($content) {
             }, $inner);
         }
         $table = '<table' . $attrs . '>' . $inner . '</table>';
-        /* Pembungkus geser (pemilik, 2026-12-22): tabel 3-4 kolom di HP
-           digeser kiri-kanan dengan lebar proporsional, teks tidak patah
-           kata. Tabel 5-6 kolom dan Top 10 tetap bertumpuk tanpa geser. */
-        if ($cols >= 3 && $cols <= 4 && strpos($attrs, 'gstat-t10') === false) {
+        /* Pembungkus geser (pemilik, 2026-12-27, supersede muat-layar):
+           tabel lebar (3+ kolom) di HP digeser kiri-kanan secara
+           proporsional — kolom tidak menyempit sampai teks terputus
+           per huruf, dan tidak dipaksa muat layar. Pengecualian yang
+           memang muat tanpa pecah: tabel angka kunci #|statistik|nilai
+           (3 kolom hash-first) dan kartu Top 10 (gstat-t10). */
+        $hash_key = ($cols === 3 && $heads && $heads[0] === '#');
+        if ($cols >= 3 && !$hash_key && strpos($attrs, 'gstat-t10') === false) {
             $table = '<div class="gstat-tscroll">' . $table . '</div>';
         }
         return $table;

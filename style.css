@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.71
+Version: 1.0.72
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -1051,3 +1051,81 @@ table.gtable.gstat-wide tbody td:first-child small{font-weight:400}
    ambang 4,5:1 untuk teks nilai tabel) diterangkan ke #A78BFA
    (6,96:1); gradasi hero desktop dipergelap agar teks di atas gambar
    unggulan tetap terbaca; panah gulir tidak lagi meredup ke .55. */
+
+/* Tabel geser proporsional di HP (pemilik, 2026-12-27): tabel yang
+   lebar bisa digeser kiri-kanan secara proporsional, bukan dipaksa
+   muat layar sampai teks terputus per huruf. Supersede pendekatan
+   muat-layar 2026-12-23 (3-4 kolom persen selebar layar: terukur
+   kolom isi 65-103px, kata 81-148px pecah, sel 8-14 baris) dan
+   blok berlabel 5-6 kolom. Tabel diberi lebar minimum proporsional
+   per jumlah kolom di dalam pembungkus .gstat-tscroll yang digeser;
+   proporsi kolom persen tetap mengatur. Yang tetap muat layar
+   karena memang tidak pecah: 2 kolom, angka kunci #|statistik|nilai,
+   dan kartu Top 10. Halaman sendiri tidak ikut bergeser. */
+@media(max-width:560px){
+.gstat-tscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;max-width:100%;margin:0 0 30px;padding-bottom:8px;
+  scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.45) transparent}
+.gstat-tscroll::-webkit-scrollbar{height:6px}
+.gstat-tscroll::-webkit-scrollbar-thumb{background:rgba(103,232,249,.35);border-radius:3px}
+.gstat-tscroll::-webkit-scrollbar-track{background:transparent}
+.gstat-tscroll>table{margin:10px 0 0}
+.entry-content .wp-block-table,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(103,232,249,.45) transparent}
+.entry-content .wp-block-table::-webkit-scrollbar,.tblwrap::-webkit-scrollbar{height:6px}
+.entry-content .wp-block-table::-webkit-scrollbar-thumb,.tblwrap::-webkit-scrollbar-thumb{background:rgba(103,232,249,.35);border-radius:3px}
+/* Kembalikan bentuk tabel sejati untuk 5-6+ kolom (batalkan blok
+   berlabel/grid peringkat): thead tampil, baris/sel tabular lagi,
+   label data-label tidak ditampilkan. */
+table.gtable.gstat-cols-5,table.gtable.gstat-cols-6,table.gtable.gstat-wide{
+  display:table;font-size:13.5px}
+table.gtable.gstat-cols-5 thead,table.gtable.gstat-cols-6 thead,table.gtable.gstat-wide thead{display:table-header-group}
+table.gtable.gstat-cols-5 tbody,table.gtable.gstat-cols-6 tbody,table.gtable.gstat-wide tbody{display:table-row-group}
+table.gtable.gstat-cols-5 tbody tr,table.gtable.gstat-cols-6 tbody tr,table.gtable.gstat-wide tbody tr{
+  display:table-row;padding:0;border:0}
+table.gtable.gstat-cols-5 tbody td,table.gtable.gstat-cols-6 tbody td,table.gtable.gstat-wide tbody td:nth-child(n){
+  display:table-cell;border:0;border-bottom:1px solid rgba(217,217,217,.14);
+  padding:12px 10px;min-width:0;color:#dbe7f2;font-size:13.5px;font-weight:400;
+  text-align:left;white-space:normal;vertical-align:baseline;
+  overflow-wrap:break-word;word-break:normal;hyphens:none}
+table.gtable.gstat-cols-5 tbody td::before,table.gtable.gstat-cols-6 tbody td::before,
+table.gtable.gstat-wide tbody td::before{content:none;display:none}
+table.gtable.gstat-cols-5 tbody td:first-child,table.gtable.gstat-cols-6 tbody td:first-child,
+table.gtable.gstat-wide tbody td:first-child{
+  border-left:2px solid var(--acc,#FB923C);padding-left:14px;color:#dbe7f2;font-size:13.5px;font-weight:400}
+table.gtable.gstat-cols-5 tbody tr:nth-child(odd) td,table.gtable.gstat-cols-6 tbody tr:nth-child(odd) td,
+table.gtable.gstat-wide tbody tr:nth-child(odd) td{background:rgba(255,255,255,.025)!important}
+table.gtable.gstat-cols-6 tbody td:nth-child(2){font-size:13.5px}
+table.gtable.gstat-cols-6 tbody td:nth-child(2) small{display:block;margin-left:0}
+table.gtable.gstat-cols-6 tbody td:nth-child(3){font-size:13.5px;font-weight:400;color:#dbe7f2;white-space:normal}
+table.gtable.gstat-cols-6 tbody td:nth-child(4),table.gtable.gstat-cols-6 tbody td:nth-child(5),
+table.gtable.gstat-cols-6 tbody td:nth-child(6){color:#dbe7f2;font-size:13.5px;text-align:left}
+/* Lebar minimum proporsional per jumlah kolom: kolom tidak pernah
+   menyempit di bawah ukuran terbaca; sisanya digeser. */
+table.gtable.gstat-cols-3:not(.gstat-hash-first):not(.gstat-t10){min-width:560px;width:100%}
+table.gtable.gstat-cols-4:not(.gstat-t10){min-width:680px;width:100%;font-size:13.5px}
+table.gtable.gstat-cols-4.gstat-hash-first:not(.gstat-t10){min-width:640px}
+table.gtable.gstat-cols-5{min-width:840px;width:100%}
+table.gtable.gstat-cols-6{min-width:900px;width:100%}
+table.gtable.gstat-wide{min-width:960px}
+table.gtable.gstat-cols-7{min-width:1080px;width:100%}
+table.gtable.gstat-cols-8,table.gtable.gstat-cols-9,table.gtable.gstat-cols-10{min-width:1240px;width:100%}
+/* Proporsi kolom pada lebar geser itu */
+table.gtable.gstat-cols-5 th:first-child,table.gtable.gstat-cols-5 td:first-child{width:26%!important}
+table.gtable.gstat-cols-5 th:nth-child(2),table.gtable.gstat-cols-5 td:nth-child(2){width:16%!important}
+table.gtable.gstat-cols-5 th:nth-child(3),table.gtable.gstat-cols-5 td:nth-child(3){width:22%!important}
+table.gtable.gstat-cols-5 th:nth-child(4),table.gtable.gstat-cols-5 td:nth-child(4){width:16%!important}
+table.gtable.gstat-cols-6.gstat-hash-first th:first-child,table.gtable.gstat-cols-6.gstat-hash-first td:first-child{width:44px;white-space:nowrap}
+table.gtable.gstat-cols-6.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-6.gstat-hash-first td:nth-child(2){width:24%!important}
+table.gtable.gstat-cols-6.gstat-hash-first th:nth-child(3),table.gtable.gstat-cols-6.gstat-hash-first td:nth-child(3){width:16%!important}
+table.gtable.gstat-cols-6.gstat-hash-first th:nth-child(4),table.gtable.gstat-cols-6.gstat-hash-first td:nth-child(4){width:14%!important}
+table.gtable.gstat-cols-6.gstat-hash-first th:nth-child(5),table.gtable.gstat-cols-6.gstat-hash-first td:nth-child(5){width:16%!important}
+table.gtable.gstat-wide th:first-child,table.gtable.gstat-wide td:first-child{width:30%!important}
+table.gtable.gstat-cols-7 th:first-child,table.gtable.gstat-cols-7 td:first-child{width:26%!important}
+/* Header + sel pada tabel geser: ukuran terbaca, kata utuh */
+.gstat-tscroll table th{padding:8px 10px;font-size:11px;letter-spacing:.1em;
+  overflow-wrap:break-word;word-break:normal}
+.gstat-tscroll table th:first-child{padding-left:14px}
+.gstat-tscroll table td{padding:12px 10px;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.gstat-tscroll table td:first-child{padding-left:14px}
+}
