@@ -1454,11 +1454,11 @@ function gstat_dataset_block_html($post) {
     if ($is_ranking) {
         $note = $lang === 'id'
             ? 'CSV berisi tabel peringkat di atas — satu peringkat satu metrik, sumber dan tanggal disebut per baris. Kompilasi Garuda /stat berlisensi <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — atribusi ke halaman ini. Angka asli tetap milik sumbernya.'
-            : 'The CSV holds the ranking table above — one ranking, one metric, with the source and date named on every row. The Garuda /stat compilation is licensed <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — attribute this page. The underlying figures remain their sources\' own.';
+            : 'The CSV holds the ranking table above — one ranking, one metric, source and date named per row. The Garuda /stat compilation is <a href="' . esc_url($license_url) . '">CC BY 4.0</a>: attribute this page. Figures remain their sources\' own.';
     } else {
         $note = $lang === 'id'
             ? 'CSV berisi tabel angka kunci di atas, sumber dan jenis angka disebut per baris. Kompilasi Garuda /stat berlisensi <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — atribusi ke halaman ini. Angka asli tetap milik sumbernya.'
-            : 'The CSV holds the key-figures table above, with the source and figure type named on every row. The Garuda /stat compilation is licensed <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — attribute this page. The underlying figures remain their sources\' own.';
+            : 'The CSV holds the key-figures table above, source and figure type named per row. The Garuda /stat compilation is <a href="' . esc_url($license_url) . '">CC BY 4.0</a>: attribute this page. Figures remain their sources\' own.';
     }
     return '<div class="gstat-dataset"><div class="gstat-dataset-actions">'
         . '<a class="gstat-dataset-btn" href="' . esc_url($csv) . '" download>' . esc_html($L['csv']) . '</a>'

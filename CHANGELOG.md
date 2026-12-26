@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.66 — 2026-12-26
+
+- Dataset CSV note wording shortened to the ≤35-word paragraph standard: the English key-figures note goes from 37 to 30 words and the English ranking note from 41 to 34 words (counting the dash as a token); Indonesian notes already fit (31 and 34 words) and are unchanged. Meaning kept: source and figure type or date named per row, Garuda /stat compilation CC BY 4.0 with attribution to the page, figures remain their sources' own. Edition-archive banner and note already fit the standard and are unchanged.
+
 ## 1.0.65 — 2026-12-26
 
 - CSV download + copy citation for Top 10 and pillar pages: the ranking shortcode now carries a dataset insertion point after all metric groups, `_gstat_dataset_csv` is registered for pages, and the block plus Dataset schema render for ranking pages with ranking wording (one ranking, one metric; CC BY 4.0 compilation, figures remain their sources' own). Statistics pages unchanged.

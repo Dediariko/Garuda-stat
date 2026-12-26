@@ -2,7 +2,7 @@
 
 **A free WordPress statistics theme.** Living statistics pages, dated News reports, and Top 10 rankings in one system — publish a number once, with its source and date, and the homepage, cards, rankings, schema, and archives follow by themselves.
 
-**Current version:** 1.0.65 · **Live demo:** [stat.garuda.website](https://stat.garuda.website/) · **By:** [Garuda Website](https://garuda.website/) · **Theme page:** [themes.garuda.website/themes/garuda-stat](https://themes.garuda.website/themes/garuda-stat/) · **Download:** [Releases](https://github.com/Dediariko/garuda-stat/releases)
+**Current version:** 1.0.66 · **Live demo:** [stat.garuda.website](https://stat.garuda.website/) · **By:** [Garuda Website](https://garuda.website/) · **Theme page:** [themes.garuda.website/themes/garuda-stat](https://themes.garuda.website/themes/garuda-stat/) · **Download:** [Releases](https://github.com/Dediariko/garuda-stat/releases)
 
 ![GARUDA /stat — WordPress statistics theme, live demo](https://themes.garuda.website/assets/garuda-stat-og-20261221.webp)
 
@@ -119,7 +119,7 @@ GNU General Public License v2 or later — see [LICENSE](LICENSE). The footer cr
 
 **GARUDA /stat adalah tema WordPress gratis untuk situs statistik.** Halaman statistik yang hidup, laporan News bertanggal, dan peringkat Top 10 dalam satu sistem — terbitkan angka sekali, lengkap dengan sumber dan tanggalnya, lalu homepage, kartu, peringkat, schema, dan arsip mengikuti sendiri.
 
-Versi saat ini: 1.0.65 · Demo langsung: [stat.garuda.website](https://stat.garuda.website/) · Halaman tema: [themes.garuda.website/themes/garuda-stat](https://themes.garuda.website/themes/garuda-stat/)
+Versi saat ini: 1.0.66 · Demo langsung: [stat.garuda.website](https://stat.garuda.website/) · Halaman tema: [themes.garuda.website/themes/garuda-stat](https://themes.garuda.website/themes/garuda-stat/)
 
 Sistemnya tiga jenis posting, satu aliran. **News** menangkap angka: laporan investigasi bertanggal, kutipan dan angka di badan artikel menaut kontekstual ke sumber aslinya, tanggal bisa dimundurkan ke hari angka diumumkan. **Statistik** adalah rumah hidup angka itu: hero, tabel angka kunci, penjelajah data, demografi dan perilaku, FAQ, metodologi, Referensi bernomor; tahun lalu menjadi halaman arsip statis ber-canonical sendiri plus PDF, bukan duplikat. **Top 10** memeringkat hanya metrik yang sama — jangkauan iklan tidak pernah dicampur diam-diam dengan pengguna bulanan — dan angka di tabel menaut langsung dari angkanya ke halaman cluster.
 
