@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.70 — 2026-12-26
+
+- Homepage Top 10 list now shows only the first 10 rows, with the rest behind a "Read more / Baca selengkapnya" toggle — the same `<details>` pattern (no JavaScript, links stay in the HTML for crawlers) the Top 10 archive already used. The `[gstat_top10]` shortcode default limit is now 10; `limit="0"` still shows every row where that is wanted.
+
 ## 1.0.69 — 2026-12-26
 
 - Accessibility (PageSpeed desktop): the header menu now renders a valid `<ul><li>` list instead of orphan `<li>` items (the `items_wrap` no longer strips the `<ul>`; existing `display:contents` keeps the one-line menu look identical).

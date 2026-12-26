@@ -526,7 +526,10 @@ add_shortcode('gstat_cards', function () {
  *  Bahasa mengikuti halaman; versi EN tanpa pasangan ID tetap tampil di
  *  homepage ID sampai versi Indonesianya dibuat. */
 add_shortcode('gstat_top10', function ($atts) {
-    $atts = shortcode_atts(['limit' => 0], $atts, 'gstat_top10');
+    /* Default 10 (pemilik, 2026-12-26): homepage hanya 10 daftar Top 10,
+       sisanya di balik read more — sama seperti arsip Top 10. Pemakaian
+       yang memang ingin semua baris bisa menulis limit="0". */
+    $atts = shortcode_atts(['limit' => 10], $atts, 'gstat_top10');
     $limit = max(0, (int) $atts['limit']);
     $lang = gstat_lang();
     $q = new WP_Query([
@@ -573,9 +576,9 @@ add_shortcode('gstat_top10', function ($atts) {
     if (!$n) return '';
     $out = '<div style="margin-top:36px">';
     if ($limit && $n > $limit) {
-        /* Arsip Top 10 (pemilik, 2026-12-23): tampil 10 baris pertama,
-           sisanya di balik read more. <details> tanpa JS, tautan tetap
-           ada di HTML untuk perayap. */
+        /* Homepage + arsip Top 10 (pemilik, 2026-12-23 & 2026-12-26):
+           tampil 10 baris pertama, sisanya di balik read more.
+           <details> tanpa JS, tautan tetap ada di HTML untuk perayap. */
         $out .= implode('', array_slice($rows, 0, $limit));
         $more = $lang === 'id' ? 'Baca selengkapnya' : 'Read more';
         $out .= '<details class="gstat-more"><summary>' . esc_html($more)
