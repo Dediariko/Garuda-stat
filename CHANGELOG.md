@@ -2,6 +2,11 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.65 — 2026-12-26
+
+- CSV download + copy citation for Top 10 and pillar pages: the ranking shortcode now carries a dataset insertion point after all metric groups, `_gstat_dataset_csv` is registered for pages, and the block plus Dataset schema render for ranking pages with ranking wording (one ranking, one metric; CC BY 4.0 compilation, figures remain their sources' own). Statistics pages unchanged.
+- Share button on statistics, News, Top 10, and pillar articles: after the title/meta (inside the hero, under the caption) and at the end of the article. Fine-line minimal style with the dotted teal underline, Web Share API where available, copy-canonical-link fallback with a small status message, lightweight inline footer script, no animation.
+
 ## 1.0.64 — 2026-12-26
 
 - News image spacing: the News hero image no longer touches the lead above or the body text below (hero margins 26px/34px, 22px/30px on phones); body figures get 34px margins (28px on phones) with a muted 13px caption set 10px under the image, aligned with the text column.

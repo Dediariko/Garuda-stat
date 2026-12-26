@@ -239,7 +239,7 @@ add_action('init', function () {
             'auth_callback' => function () { return current_user_can('edit_posts'); }]);
     }
     foreach (['page', 'statistik'] as $type) {
-        foreach (['_gstat_top10', '_gstat_top10_order', '_gstat_top10_statistik', '_gstat_top10_data', '_gstat_pdf_url', '_gstat_pdf_edition', '_gstat_pdf_editions'] as $key) {
+        foreach (['_gstat_top10', '_gstat_top10_order', '_gstat_top10_statistik', '_gstat_top10_data', '_gstat_pdf_url', '_gstat_pdf_edition', '_gstat_pdf_editions', '_gstat_dataset_csv'] as $key) {
             register_post_meta($type, $key, ['show_in_rest' => true, 'single' => true, 'type' => 'string',
                 'auth_callback' => function () { return current_user_can('edit_posts'); }]);
         }
@@ -415,6 +415,7 @@ function gstat_render_hero() {
 <?php if ($value !== '') : ?><div class="gstat-hero-big"><span data-countup="<?php echo esc_attr($value); ?>" data-decimals="<?php echo esc_attr($decimals); ?>" data-decimal-sep="<?php echo esc_attr(get_post_meta($id, '_gstat_lang', true) === 'id' ? ',' : '.'); ?>"><?php echo esc_html(number_format((float) $value, $decimals, get_post_meta($id, '_gstat_lang', true) === 'id' ? ',' : '.', '')); ?></span><small><?php echo esc_html($suffix); ?></small></div><?php endif; ?>
 <?php if ($spark) : ?><svg class="gstat-hero-spark" viewBox="<?php echo esc_attr($spark_vb); ?>" aria-hidden="true"><path d="<?php echo esc_attr($spark); ?>"/></svg><?php endif; ?>
 <?php if ($caption) : ?><p class="cap"><?php echo esc_html($caption); ?></p><?php endif; ?>
+<?php echo gstat_share_html('top'); ?>
 <a class="scrollcue" href="#chapters"><?php echo gstat_lang() === 'id' ? 'Gulir untuk data lengkap' : 'Scroll for the full data'; ?><span class="arrow" aria-hidden="true">↓</span></a>
 </div>
 </header>
@@ -1432,6 +1433,13 @@ add_filter('the_content', function ($content) {
 function gstat_dataset_csv_url($post) {
     return esc_url_raw((string) get_post_meta($post->ID, '_gstat_dataset_csv', true));
 }
+/** Halaman ber-dataset: statistik, pilar/explorer, dan Top 10 (dataset
+ *  peringkat di meta _gstat_top10_data) — blok CSV + schema Dataset. */
+function gstat_is_dataset_page($post) {
+    if (!$post) return false;
+    return gstat_is_stat_page($post)
+        || ($post->post_type === 'page' && get_post_meta($post->ID, '_gstat_top10_data', true));
+}
 function gstat_dataset_block_html($post) {
     $csv = gstat_dataset_csv_url($post);
     if (!$csv) return '';
@@ -1442,9 +1450,16 @@ function gstat_dataset_block_html($post) {
     $license_url = $lang === 'id'
         ? 'https://creativecommons.org/licenses/by/4.0/deed.id'
         : 'https://creativecommons.org/licenses/by/4.0/';
-    $note = $lang === 'id'
-        ? 'CSV berisi tabel angka kunci di atas, sumber dan jenis angka disebut per baris. Kompilasi Garuda /stat berlisensi <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — atribusi ke halaman ini. Angka asli tetap milik sumbernya.'
-        : 'The CSV holds the key-figures table above, with the source and figure type named on every row. The Garuda /stat compilation is licensed <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — attribute this page. The underlying figures remain their sources\' own.';
+    $is_ranking = (bool) get_post_meta($post->ID, '_gstat_top10_data', true);
+    if ($is_ranking) {
+        $note = $lang === 'id'
+            ? 'CSV berisi tabel peringkat di atas — satu peringkat satu metrik, sumber dan tanggal disebut per baris. Kompilasi Garuda /stat berlisensi <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — atribusi ke halaman ini. Angka asli tetap milik sumbernya.'
+            : 'The CSV holds the ranking table above — one ranking, one metric, with the source and date named on every row. The Garuda /stat compilation is licensed <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — attribute this page. The underlying figures remain their sources\' own.';
+    } else {
+        $note = $lang === 'id'
+            ? 'CSV berisi tabel angka kunci di atas, sumber dan jenis angka disebut per baris. Kompilasi Garuda /stat berlisensi <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — atribusi ke halaman ini. Angka asli tetap milik sumbernya.'
+            : 'The CSV holds the key-figures table above, with the source and figure type named on every row. The Garuda /stat compilation is licensed <a href="' . esc_url($license_url) . '">CC BY 4.0</a> — attribute this page. The underlying figures remain their sources\' own.';
+    }
     return '<div class="gstat-dataset"><div class="gstat-dataset-actions">'
         . '<a class="gstat-dataset-btn" href="' . esc_url($csv) . '" download>' . esc_html($L['csv']) . '</a>'
         . '<button type="button" class="gstat-dataset-btn" data-gstat-cite="' . esc_attr(gstat_cite_text($post))
@@ -1454,9 +1469,14 @@ function gstat_dataset_block_html($post) {
 add_filter('the_content', function ($content) {
     if (is_admin() || !is_singular()) return $content;
     $post = get_post();
-    if (!$post || !gstat_is_stat_page($post)) return $content;
-    if (strpos($content, 'gstat-dataset') !== false) return $content;
+    if (!$post || !gstat_is_dataset_page($post)) return $content;
+    if (strpos($content, 'class="gstat-dataset"') !== false) return $content;
     $block = gstat_dataset_block_html($post);
+    // Titik sisip Top 10/pilar: penanda di akhir shortcode tabel peringkat,
+    // sesudah semua kelompok metrik — bukan di tengah peringkat.
+    if (strpos($content, '<!--gstat-dataset-->') !== false) {
+        return str_replace('<!--gstat-dataset-->', $block, $content);
+    }
     if (!$block) return $content;
     // Tepat sesudah tabel angka kunci (tabel pertama isi halaman).
     if (preg_match('/<figure[^>]*class="[^"]*wp-block-table[^"]*"[^>]*>.*?<\/figure>/s', $content, $m, PREG_OFFSET_CAPTURE)) {
@@ -1473,7 +1493,7 @@ add_filter('the_content', function ($content) {
 add_action('wp_head', function () {
     if (!is_singular(['page', 'statistik'])) return;
     $post = get_queried_object();
-    if (!$post || !gstat_is_stat_page($post)) return;
+    if (!$post || !gstat_is_dataset_page($post)) return;
     $csv = gstat_dataset_csv_url($post);
     if (!$csv) return;
     $lang = gstat_post_lang($post);
@@ -1500,6 +1520,83 @@ add_action('wp_head', function () {
     echo '<script type="application/ld+json">'
         . wp_json_encode($dataset, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
         . '</script>' . "\n";
+});
+
+
+/** Tombol share artikel (pemilik, 2026-12-26): sesudah judul/meta sebelum
+ *  badan dan di akhir artikel — statistik, News, Top 10, pilar. Garis halus
+ *  minimalis, garis bawah titik-titik teal ciri khas, tanpa blok warna.
+ *  Web Share API bila tersedia, fallback salin tautan canonical dengan
+ *  umpan balik kecil. JS inline ringan di footer, tanpa library/animasi. */
+function gstat_is_article_page($post) {
+    if (!$post) return false;
+    if (in_array($post->post_type, ['statistik', 'news'], true)) return true;
+    return $post->post_type === 'page'
+        && (get_page_template_slug($post) === 'page-pilar.php'
+            || get_post_meta($post->ID, '_gstat_top10_data', true)
+            || get_post_meta($post->ID, '_gstat_explorer', true));
+}
+function gstat_share_html($position = 'top') {
+    $post = get_post();
+    if (!$post || !gstat_is_article_page($post)) return '';
+    $lang = gstat_post_lang($post);
+    $label = $lang === 'id' ? 'Bagikan' : 'Share';
+    $copied = $lang === 'id' ? 'Tautan tersalin' : 'Link copied';
+    $title = get_the_title($post);
+    $url = wp_get_canonical_url($post) ?: get_permalink($post);
+    $icon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"'
+        . ' stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/>'
+        . '<path d="M8.2 10.8 15.3 6.7M8.2 13.2l7.1 4.1"/></svg>';
+    return '<div class="gstat-share gstat-share-' . esc_attr($position) . '">'
+        . '<button type="button" class="gstat-share-btn" data-gstat-share'
+        . ' data-share-url="' . esc_url($url) . '" data-share-title="' . esc_attr($title) . '"'
+        . ' data-copied-label="' . esc_attr($copied) . '"'
+        . ' aria-label="' . esc_attr($label . ': ' . $title) . '">'
+        . $icon . '<span>' . esc_html($label) . '</span></button>'
+        . '<span class="gstat-share-status" role="status" aria-live="polite"></span></div>';
+}
+add_action('wp_footer', function () {
+    if (!is_singular()) return;
+    $post = get_queried_object();
+    if (!$post || !gstat_is_article_page($post)) return;
+    ?>
+<script>
+(function(){
+  function copyLink(btn){
+    var url=btn.getAttribute('data-share-url');
+    var status=btn.parentNode.querySelector('.gstat-share-status');
+    function done(ok){
+      if(status){status.textContent=ok?btn.getAttribute('data-copied-label'):'';
+        if(ok){setTimeout(function(){status.textContent='';},2600);}}
+    }
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=url;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);done(ok);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){done(true);},fallback);
+    }else{fallback();}
+  }
+  document.querySelectorAll('[data-gstat-share]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var url=btn.getAttribute('data-share-url');
+      var title=btn.getAttribute('data-share-title');
+      if(navigator.share){
+        navigator.share({title:title,url:url}).catch(function(err){
+          if(err&&err.name==='AbortError')return;
+          copyLink(btn);
+        });
+      }else{copyLink(btn);}
+    });
+  });
+})();
+</script>
+    <?php
 });
 
 /** Sistem Top 10 per metrik (pemilik, 2026-12-21): satu dataset JSON di
@@ -1559,6 +1656,8 @@ add_shortcode('gstat_top10_table', function () {
         }
         $out .= '</tbody></table></figure>';
     }
+    // Titik sisip blok CSV + salin sitasi: diisi filter dataset di bawah.
+    $out .= '<!--gstat-dataset-->';
     return $out;
 });
 /** Tautan balik cluster -> Top 10: halaman statistik yang slug-nya masuk
@@ -1879,7 +1978,7 @@ function gstat_pdf_editions_field($post) {
         . '<span class="description">Dataset edisi: satu baris per edisi, tema merender kartu angka mini otomatis di awal halaman. JSON: [{"year":2026,"label":"Desember 2026","value":240,"display":"240 jt","metric":"jangkauan iklan dewasa","page":"https://.../halaman-edisi/","url":"https://.../slug-edisi-2026-12.pdf"}] — value angka utama untuk arah naik/turun vs edisi sebelumnya (dihitung tema), display teks angkanya, metric label metriknya, page URL halaman arsip online edisi itu (tautan Arsip online tampil tepat di dekat tautan Edisi PDF di kaki kartu; PDF edisi komprehensif seperti artikelnya, bukan ringkasan). Halaman edisi masa lalu adalah halaman penuh terindeks canonical sendiri menarget kata kunci tahunnya, bukan duplikat halaman hidup. Atau baris teks: 2026 | Desember 2026 | https://...pdf | 240 | 240 jt | jangkauan iklan dewasa. Tambahkan baris tahun baru di daftar ini, jangan menimpa edisi lama: daftar tampil di awal halaman tepat di bawah hero, terbaru dulu, dan tautan edisi masa lalu tetap hidup di halaman yang sama. Unggah PDF ke Media dulu, nama file konsisten slug-edisi-YYYY-MM.pdf.</span></p>';
     gstat_field($post->ID, '_gstat_pdf_url', 'URL PDF edisi terakhir (cadangan lama)', 'Hanya dipakai bila daftar edisi tahunan di atas kosong.');
     gstat_field($post->ID, '_gstat_pdf_edition', 'Label edisi terakhir (cadangan lama)', 'Contoh: Desember 2026 (ID) atau December 2026 (EN).');
-    gstat_field($post->ID, '_gstat_dataset_csv', 'URL CSV tabel angka kunci (unduh + sitasi)', 'Unggah CSV ke Media, tempel URL-nya. Blok Unduh CSV · Salin sitasi tampil di bawah tabel angka kunci dan schema Dataset menunjuk berkas ini. Kolom: metric,value,unit,date,source,type,source_url — dibangkitkan dari tabel yang sama, bangkitkan ulang setiap tabel berubah. Kompilasi berlisensi CC BY 4.0, angka asli milik sumbernya per baris. Kosong = tidak tampil.');
+    gstat_field($post->ID, '_gstat_dataset_csv', 'URL CSV dataset (unduh + sitasi)', 'Unggah CSV ke Media, tempel URL-nya. Blok Unduh CSV · Salin sitasi tampil di bawah tabel angka kunci (statistik) atau sesudah tabel peringkat (Top 10/pilar), dan schema Dataset menunjuk berkas ini. Kolom statistik: metric,value,unit,date,source,type,source_url,note. Kolom peringkat: rank,metric,name,value,unit,display,date,source,type,source_url,note. Dibangkitkan dari tabel/dataset yang sama, bangkitkan ulang setiap tabel berubah. Kompilasi berlisensi CC BY 4.0, angka asli milik sumbernya per baris. Kosong = tidak tampil.');
 }
 
 function gstat_news_box($post) {

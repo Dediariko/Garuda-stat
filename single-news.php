@@ -15,12 +15,14 @@ if ($lang === 'id') { $bulan = [1=>'Januari','Februari','Maret','April','Mei','J
 else echo esc_html(get_the_date('j M Y'));
 ?><?php $src = get_post_meta(get_the_ID(), '_gstat_source', true); if ($src) echo ' · ' . esc_html($src); ?></p>
 <?php if (has_excerpt()) : ?><p class="lead"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>
+<?php echo gstat_share_html('top'); ?>
 <?php if (has_post_thumbnail()) : ?>
 <figure class="news-hero"><?php the_post_thumbnail('full'); ?>
 <?php $cap = get_the_post_thumbnail_caption(); if ($cap) : ?><figcaption><?php echo esc_html($cap); ?></figcaption><?php endif; ?>
 </figure>
 <?php endif; ?>
 <div class="entry-content"><?php the_content(); ?></div>
+<?php echo gstat_share_html('bottom'); ?>
 <?php
 $others = get_posts(['post_type' => 'news', 'posts_per_page' => 3, 'post__not_in' => [get_the_ID()], 'meta_key' => '_gstat_lang', 'meta_value' => $lang]);
 if ($others) : ?>

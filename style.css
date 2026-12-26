@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.64
+Version: 1.0.65
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -1021,3 +1021,23 @@ table.gtable.gstat-wide tbody td:first-child small{font-weight:400}
 .news-hero{margin:22px 0 30px}
 .entry-content figure{margin:28px 0}
 }
+
+/* Tombol share artikel (pemilik, 2026-12-26): garis halus minimalis,
+   garis bawah titik-titik teal ciri khas, ikon teal, tanpa blok warna
+   solid dan tanpa animasi. Dua posisi: sesudah judul/meta sebelum
+   badan, dan di akhir artikel sesudah garis hairline. */
+.gstat-share{display:flex;align-items:center;gap:12px;margin:20px 0 4px}
+.gstat-share-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;
+  padding:6px 2px;color:#a9bccd;font-size:13.5px;line-height:1.4;cursor:pointer;
+  text-decoration:underline;text-decoration-style:dotted;
+  text-decoration-color:rgba(111,211,204,.55);text-underline-offset:4px}
+.gstat-share-btn svg{color:#6FD3CC;flex:none}
+.gstat-share-btn:hover{color:#fff;text-decoration-color:#FB923C}
+.gstat-share-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.gstat-share-status{color:#6FD3CC;font-size:13px;line-height:1.4}
+.gstat-share-bottom{border-top:1px solid rgba(148,184,220,.18);margin:44px 0 8px;padding-top:16px}
+.news-single .gstat-share-top{margin:14px 0 0}
+.gstat-hero .gstat-share{justify-content:center;margin:16px 0 0}
+.gstat-share-status:empty{display:none}
+@media(max-width:560px){.gstat-share{margin:16px 0 2px}.gstat-share-bottom{margin:36px 0 6px}}
+@media(prefers-reduced-motion:reduce){.gstat-share-btn{transition:none}}
