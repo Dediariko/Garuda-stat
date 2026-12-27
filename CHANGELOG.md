@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.74 — 2026-12-27
+
+- Homepage statistics count animation is now fast: the orange number (e.g. 122 statistics pages) counts up with a requestAnimationFrame ease-out over about 900ms total instead of 90ms per number (about 11 seconds for 122). The final number is unchanged, `prefers-reduced-motion` shows it immediately, and the progress value is clamped so the count never flashes below zero. Version bumped twice the same day because the first 1.0.73 build was cached at the edge before the clamp fix, so 1.0.74 is the first fully verified release of this change; article hero count-ups (1800ms) are unchanged.
+
 ## 1.0.72 — 2026-12-27
 
 - Wide tables on phones now scroll sideways at proportional widths instead of being forced to fit the screen: 3-column tables get a 560px minimum, 4-column 680px, 5-column 840px, 6-column ranking 900px and wide 6+ column tables 960px+ inside a touch-scroll wrapper with a thin scrollbar, so columns never narrow until words break letter by letter. This supersedes the fit-to-screen percentages and the stacked labelled blocks for 5–6 column tables; the page itself never scrolls sideways. Two-column tables, the #/statistic/value key-figures table and Top 10 cards still fit the screen because they never broke.

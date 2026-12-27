@@ -103,7 +103,16 @@ x.fillStyle='rgba('+n.c+','+(n.a*Math.max(0,edge))+')';
 x.fillText(n.t,nx,ny)});
 if(!reduced)requestAnimationFrame(draw)}
 requestAnimationFrame(draw)});
-const countEls=document.querySelectorAll('[data-count=""]');const countTarget=countEls.length?parseInt(countEls[0].textContent,10)||0:0;let n=0;const iv=setInterval(()=>{n++;countEls.forEach(e=>e.textContent=n);if(n>=countTarget)clearInterval(iv)},90);
+/* Angka homepage [data-count=""]: hitung naik cepat ±900ms total (ease-out),
+   bukan per angka — target berapa pun selesai dalam durasi yang sama. */
+(()=>{const countEls=[...document.querySelectorAll('[data-count=""]')];if(!countEls.length)return;
+const targets=countEls.map(e=>parseInt(e.textContent,10)||0);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){countEls.forEach((e,i)=>e.textContent=targets[i]);return}
+const dur=900,t0=performance.now();
+const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-p,3);
+countEls.forEach((el,i)=>el.textContent=p<1?Math.round(targets[i]*e):targets[i]);
+if(p<1)requestAnimationFrame(step)};
+requestAnimationFrame(step);})();
 
 /* Pilar + statistik EN: count-up hero/angka, bar tabel, explorer, checklist.
    Data dibaca dari markup semantik (data-attribute), bukan skrip per halaman. */
