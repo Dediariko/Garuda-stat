@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.75
+Version: 1.0.76
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -1128,4 +1128,29 @@ table.gtable.gstat-cols-7 th:first-child,table.gtable.gstat-cols-7 td:first-chil
 .gstat-tscroll table th:first-child{padding-left:14px}
 .gstat-tscroll table td{padding:12px 10px;overflow-wrap:break-word;word-break:normal;hyphens:none}
 .gstat-tscroll table td:first-child{padding-left:14px}
+}
+
+/* Space proporsional (pemilik, 2026-12-28): satu skala jarak untuk
+   kepala tabel, blok CSV, dan penjelajah data. Catatan kecil tidak
+   lagi ditimpa gaya paragraf artikel (16px, margin atas 0) yang
+   membuatnya menempel ke tombol dan sebesar teks badan. */
+.gstat-table-head{margin:36px 0 18px;padding-top:28px;row-gap:0}
+.gstat-table-eyebrow{margin-bottom:8px}
+.entry-content .gstat-table-title{line-height:1.3}
+.gstat-table-subtitle{margin-top:8px;line-height:1.55;white-space:normal;overflow:visible;text-overflow:clip}
+.gstat-dataset{margin:24px 0 12px;padding:20px 2px 6px}
+.gstat-dataset-actions{gap:12px}
+.gstat-dataset-btn{display:inline-flex;align-items:center;min-height:38px;padding:9px 16px}
+.entry-content p.gstat-dataset-note,.gstat-dataset-note{font-size:13px;line-height:1.65;margin:14px 0 0}
+.gstat-tip{margin:20px 0 8px}
+.entry-content .gstat-tip p{margin:0 0 10px}
+.entry-content .explorer h3,.explorer h3{margin:14px 0 10px}
+.gstat-panel-head{margin-top:28px}
+@media(max-width:560px){
+.gstat-table-head{margin:30px 0 16px;padding-top:24px}
+.entry-content .gstat-table-title{margin-top:16px}
+.gstat-table-subtitle{margin-top:8px}
+.gstat-dataset{margin:22px 0 10px;padding:18px 2px 4px}
+.entry-content p.gstat-dataset-note,.gstat-dataset-note{margin-top:14px}
+.gstat-panel-head{margin-top:24px}
 }

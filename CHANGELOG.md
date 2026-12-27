@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.76 — 2026-12-28
+
+- Proportional spacing: one spacing scale for the key-figures table head, the CSV/citation block and the data explorer. The CSV note is no longer overridden by article paragraph styles (16px, zero top margin) that pressed it against the buttons; it now sits 14px below them at 13px. Table title sits 16px below the Embed tools on phones, subtitle 8px below the title and wraps in full instead of truncating with an ellipsis.
+
 ## 1.0.75 — 2026-12-28
 
 - Edition PDF canonical: comprehensive edition PDFs contain the same content as their article, so Google indexed them as duplicates (PDF label in search results). Without any SEO plugin, the theme now intercepts PDF requests under uploads, finds the owning article from the edition meta (`_gstat_pdf_editions` / `_gstat_pdf_url` — the online archive edition page when present), and serves the unchanged file at the unchanged URL with a `Link: <article>; rel="canonical"` header, so duplicate signals consolidate to the HTML article. Range requests, HEAD, ETag/304 and inline display keep working; the PDF cache lifetime is moderated to one day so the canonical header can be refreshed.
