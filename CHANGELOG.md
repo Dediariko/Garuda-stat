@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.75 — 2026-12-28
+
+- Edition PDF canonical: comprehensive edition PDFs contain the same content as their article, so Google indexed them as duplicates (PDF label in search results). Without any SEO plugin, the theme now intercepts PDF requests under uploads, finds the owning article from the edition meta (`_gstat_pdf_editions` / `_gstat_pdf_url` — the online archive edition page when present), and serves the unchanged file at the unchanged URL with a `Link: <article>; rel="canonical"` header, so duplicate signals consolidate to the HTML article. Range requests, HEAD, ETag/304 and inline display keep working; the PDF cache lifetime is moderated to one day so the canonical header can be refreshed.
+
 ## 1.0.74 — 2026-12-27
 
 - Homepage statistics count animation is now fast: the orange number (e.g. 122 statistics pages) counts up with a requestAnimationFrame ease-out over about 900ms total instead of 90ms per number (about 11 seconds for 122). The final number is unchanged, `prefers-reduced-motion` shows it immediately, and the progress value is clamped so the count never flashes below zero. Version bumped twice the same day because the first 1.0.73 build was cached at the edge before the clamp fix, so 1.0.74 is the first fully verified release of this change; article hero count-ups (1800ms) are unchanged.

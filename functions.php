@@ -2810,3 +2810,155 @@ add_action('wp_head', function () {
     echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-192.png') . '" type="image/png" sizes="192x192">' . "\n";
     echo '<link rel="apple-touch-icon" href="' . esc_url($dir . '/apple-touch-icon-teal.png') . '" sizes="180x180">' . "\n";
 }, 1);
+
+/** Canonical PDF edisi ke artikelnya (pemilik, 2026-12-28): PDF
+ *  komprehensif isinya sama dengan artikel edisinya, jadi Google
+ *  mengindeksnya sebagai duplikat (label PDF di SERP). Tanpa plugin:
+ *  tema mengintersep permintaan PDF di uploads, mencari artikel
+ *  pemiliknya dari meta edisi (_gstat_pdf_editions / _gstat_pdf_url),
+ *  lalu menyajikan berkas yang sama dengan header
+ *  Link: <artikel>; rel="canonical" supaya sinyal duplikat
+ *  terkonsolidasi ke artikel HTML-nya. Berkas PDF tidak berubah,
+ *  URL PDF tidak berubah, unduhan tetap jalan. */
+add_filter('query_vars', function ($vars) { $vars[] = 'gstat_pdf_file'; return $vars; });
+add_action('init', function () {
+    add_rewrite_rule('^wp-content/uploads/(.+\.pdf)$', 'index.php?gstat_pdf_file=$matches[1]', 'top');
+    $htaccess_now = is_readable(ABSPATH . '.htaccess') ? (string) file_get_contents(ABSPATH . '.htaccess') : '';
+    if (get_option('gstat_pdf_canonical_ver') !== wp_get_theme()->get('Version')
+        || strpos($htaccess_now, 'gstat_pdf_file') === false) {
+        flush_rewrite_rules(false);
+        /* Aturan intersep harus masuk .htaccess karena berkas PDF yang
+           ada di disk dilayani server langsung dan WordPress tidak
+           pernah jalan untuk permintaan itu. flush_rewrite_rules(true)
+           tidak menulis .htaccess di LiteSpeed (got_url_rewrite()
+           hanya mengenali Apache/IIS), jadi tema menulis bloknya
+           sendiri di luar penanda WordPress, sekali per versi. */
+        $htaccess = ABSPATH . '.htaccess';
+        $block = "# BEGIN Garuda Stat PDF canonical\n"
+            . "<IfModule mod_rewrite.c>\n"
+            . "RewriteEngine On\n"
+            . "RewriteRule ^wp-content/uploads/(.+\\.pdf)$ /index.php?gstat_pdf_file=$1 [L,QSA,NC]\n"
+            . "</IfModule>\n"
+            . "# END Garuda Stat PDF canonical\n\n";
+        if (is_writable($htaccess)) {
+            $current = (string) file_get_contents($htaccess);
+            $stripped = preg_replace('/# BEGIN Garuda Stat PDF canonical.*?# END Garuda Stat PDF canonical\n\n/s', '', $current);
+            if ($stripped !== null && strpos($current, 'gstat_pdf_file') === false) {
+                @file_put_contents($htaccess, $block . $stripped, LOCK_EX);
+            } elseif ($stripped !== null && $block . $stripped !== $current) {
+                @file_put_contents($htaccess, $block . $stripped, LOCK_EX);
+            }
+        }
+        update_option('gstat_pdf_canonical_ver', wp_get_theme()->get('Version'));
+    }
+});
+add_filter('mod_rewrite_rules', function ($rules) {
+    $rule = "RewriteRule ^wp-content/uploads/(.+\\.pdf)$ /index.php?gstat_pdf_file=$1 [L,QSA,NC]\n";
+    if (strpos($rules, 'gstat_pdf_file') !== false) return $rules;
+    if (preg_match('/^RewriteBase .*$/m', $rules)) {
+        return preg_replace('/^(RewriteBase .*)$/m', "$1\n" . trim($rule), $rules, 1);
+    }
+    return preg_replace('/^(RewriteEngine On)$/m', "$1\n" . trim($rule), $rules, 1);
+});
+
+/** Artikel pemilik sebuah berkas PDF edisi: halaman arsip online edisi
+ *  itu (field page di dataset edisi) adalah artikel yang isinya sama
+ *  persis dengan PDF-nya; bila tidak ada, halaman pemilik meta PDF. */
+function gstat_pdf_canonical_url($filename) {
+    global $wpdb;
+    $like = '%' . $wpdb->esc_like($filename) . '%';
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT p.ID, pm.meta_key, pm.meta_value FROM {$wpdb->postmeta} pm
+         JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+         WHERE pm.meta_key IN ('_gstat_pdf_editions', '_gstat_pdf_url')
+           AND pm.meta_value LIKE %s
+           AND p.post_status = 'publish'
+           AND p.post_type IN ('statistik', 'page')",
+        $like
+    ));
+    if (!$rows) return '';
+    $owner = '';
+    foreach ($rows as $row) {
+        if ($row->meta_key === '_gstat_pdf_editions') {
+            $decoded = json_decode((string) $row->meta_value, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $item) {
+                    if (!is_array($item) || empty($item['url'])) continue;
+                    if (basename((string) parse_url($item['url'], PHP_URL_PATH)) !== $filename) continue;
+                    if (!empty($item['page'])) return esc_url_raw($item['page']);
+                    $owner = $owner ?: get_permalink((int) $row->ID);
+                }
+            }
+        } elseif (basename((string) parse_url((string) $row->meta_value, PHP_URL_PATH)) === $filename) {
+            $owner = $owner ?: get_permalink((int) $row->ID);
+        }
+    }
+    return $owner ?: '';
+}
+
+add_action('template_redirect', function () {
+    $rel = get_query_var('gstat_pdf_file');
+    if (!$rel) return;
+    $rel = ltrim(str_replace('\\', '/', urldecode((string) $rel)), '/');
+    if (strpos($rel, '..') !== false || !preg_match('/\.pdf$/i', $rel)) return;
+    $uploads = wp_upload_dir();
+    $base = realpath($uploads['basedir']);
+    $file = $base ? realpath($base . '/' . $rel) : false;
+    if (!$base || !$file || strpos($file, $base . DIRECTORY_SEPARATOR) !== 0 || !is_file($file)) {
+        status_header(404);
+        exit;
+    }
+    $size = filesize($file);
+    $mtime = filemtime($file);
+    $etag = '"' . md5($file . '|' . $size . '|' . $mtime) . '"';
+    $canonical = gstat_pdf_canonical_url(basename($file));
+    if (!headers_sent()) {
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="' . basename($file) . '"');
+        header('Accept-Ranges: bytes');
+        header('ETag: ' . $etag);
+        header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
+        /* Umur cache moderat: header canonical harus bisa diperbarui
+           bila artikel pemilik berubah, tidak dikunci setahun. */
+        header('Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
+        header('X-LiteSpeed-Cache-Control: public, max-age=86400');
+        if ($canonical) {
+            header('Link: <' . $canonical . '>; rel="canonical"');
+        }
+    }
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim($_SERVER['HTTP_IF_NONE_MATCH']) === $etag) {
+        status_header(304);
+        exit;
+    }
+    $start = 0;
+    $end = $size - 1;
+    if ($method === 'GET' && !empty($_SERVER['HTTP_RANGE'])
+        && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $m)) {
+        if ($m[1] !== '') $start = (int) $m[1];
+        if ($m[2] !== '') $end = min((int) $m[2], $size - 1);
+        if ($m[1] === '' && $m[2] !== '') $start = max(0, $size - (int) $m[2]);
+        if ($start > $end || $start >= $size) {
+            status_header(416);
+            header('Content-Range: bytes */' . $size);
+            exit;
+        }
+        status_header(206);
+        header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
+    }
+    header('Content-Length: ' . ($end - $start + 1));
+    if ($method === 'HEAD') exit;
+    $fh = fopen($file, 'rb');
+    if ($fh) {
+        fseek($fh, $start);
+        $remaining = $end - $start + 1;
+        while ($remaining > 0 && !feof($fh)) {
+            $chunk = fread($fh, min(65536, $remaining));
+            if ($chunk === false || $chunk === '') break;
+            echo $chunk;
+            $remaining -= strlen($chunk);
+        }
+        fclose($fh);
+    }
+    exit;
+}, 0);
