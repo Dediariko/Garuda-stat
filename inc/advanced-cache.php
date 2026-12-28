@@ -16,6 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
         $file = __DIR__ . '/cache/garuda-stat/' . md5($_SERVER['REQUEST_URI'] ?? '/') . '.html';
         if (is_file($file) && (time() - filemtime($file)) < 3600) {
             header('Content-Type: text/html; charset=UTF-8');
+            header('Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400, no-transform');
             header('X-GStat-Cache: HIT-EARLY');
             readfile($file);
             exit;

@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.77 — 2026-12-28
+
+- Page resources that failed to load in Search Console are fixed at theme level. The hero image only displays on desktop (861px and up) but was downloaded with `fetchpriority="high"` on phones too, where it is `display:none`; it is now a `<picture>` whose source only matches desktop, with a matching media-limited preload, so mobile rendering no longer requests an image it never shows (News heroes, which display at every width, preload unconditionally). HTML responses now carry `Cache-Control: ... no-transform` on every path (fresh render, page-cache hit, early-cache drop-in, embed), which stops Cloudflare injecting its Web Analytics beacon script (`static.cloudflareinsights.com/beacon.min.js`) into the HTML at the edge; that third-party script was the other failed resource. Cache lifetimes are unchanged; Cloudflare RUM data collection stops as a consequence. A theme version change now also purges the page cache once so new markup and headers apply immediately.
+
 ## 1.0.76 — 2026-12-28
 
 - Proportional spacing: one spacing scale for the key-figures table head, the CSV/citation block and the data explorer. The CSV note is no longer overridden by article paragraph styles (16px, zero top margin) that pressed it against the buttons; it now sits 14px below them at 13px. Table title sits 16px below the Embed tools on phones, subtitle 8px below the title and wraps in full instead of truncating with an ellipsis.

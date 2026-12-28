@@ -24,6 +24,24 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('garuda-stat', get_template_directory_uri() . '/assets/garuda-stat.js', [], wp_get_theme()->get('Version'), true);
 });
 
+/** Preload gambar hero (pemilik, 2026-12-28, aset gagal dimuat di
+ *  Search Console): hero template hanya tampil di desktop >=861px
+ *  (di HP .gstat-hero-bg display:none), jadi <picture> dan preload
+ *  dibatasi media itu — render mobile Google tidak lagi mengunduh
+ *  gambar yang tidak ditampilkan. Hero News tampil di semua lebar,
+ *  preload tanpa batas media. */
+add_action('wp_head', function () {
+    if (!is_singular(['page', 'statistik', 'news']) || is_front_page()) return;
+    $id = get_queried_object_id();
+    if (!$id || !has_post_thumbnail($id)) return;
+    $is_news = get_post_type($id) === 'news';
+    if (!$is_news && !get_post_meta($id, '_gstat_hero_title', true)) return;
+    $img = get_the_post_thumbnail_url($id, 'full');
+    if (!$img) return;
+    echo '<link rel="preload" as="image" href="' . esc_url($img) . '" fetchpriority="high"'
+        . ($is_news ? '' : ' media="(min-width:861px)"') . '>' . "\n";
+}, 1);
+
 /** Bahasa halaman: meta _gstat_lang, slug id, atau default en. */
 function gstat_lang() {
     if (is_post_type_archive('news') && (get_query_var('gstat_news_lang') === 'id' || (isset($_GET['lang']) && $_GET['lang'] === 'id'))) return 'id';
@@ -407,9 +425,12 @@ function gstat_render_hero() {
     $spark = get_post_meta($id, '_gstat_hero_spark', true);
     $spark_vb = get_post_meta($id, '_gstat_hero_spark_viewbox', true) ?: '0 0 420 54';
     $hero_img = get_the_post_thumbnail_url($id, 'full');
+    $hero_src = $hero_img ? wp_get_attachment_image_src(get_post_thumbnail_id($id), 'full') : false;
+    $hero_w = $hero_src ? (int) $hero_src[1] : 0;
+    $hero_h = $hero_src ? (int) $hero_src[2] : 0;
     ?>
 <?php echo '<' . 'header class="gstat-hero' . ($hero_img ? ' has-hero-img' : '') . (mb_strlen($title) > 34 ? ' gstat-hero-long' : '') . '">'; ?>
-<?php if ($hero_img) : ?><img class="gstat-hero-bg" src="<?php echo esc_url($hero_img); ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif; ?>
+<?php if ($hero_img) : ?><picture class="gstat-hero-bg"><source media="(min-width:861px)" srcset="<?php echo esc_url($hero_img); ?>"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="<?php if ($hero_w && $hero_h) : ?> width="<?php echo esc_attr($hero_w); ?>" height="<?php echo esc_attr($hero_h); ?>"<?php endif; ?> alt="" aria-hidden="true" fetchpriority="high" decoding="async"></picture><?php endif; ?>
 <canvas class="ink" aria-hidden="true"></canvas>
 <div class="gstat-hero-in">
 <div class="gstat-hero-brand"><?php echo esc_html(get_theme_mod('gstat_hero_brand', 'DATA')); ?> <em><?php echo esc_html(get_theme_mod('gstat_hero_brand_suffix', '/report')); ?></em></div>
@@ -1247,6 +1268,7 @@ add_action('template_redirect', function () {
             . '" target="_blank" rel="noopener">GARUDA /stat</a> — important data worth citing, free to embed.';
     status_header(200);
     header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: no-transform');
     header('X-Robots-Tag: noindex, nofollow');
     ?>
 <!DOCTYPE html>
@@ -2586,7 +2608,13 @@ add_action('send_headers', function () {
     if (is_admin() || is_user_logged_in() || is_search() || is_404()) return;
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
     header('X-LiteSpeed-Cache-Control: public, max-age=3600');
-    header('Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
+    /* no-transform (pemilik, 2026-12-28): Cloudflare menyuntik skrip
+       Web Analytics (static.cloudflareinsights.com/beacon.min.js) ke
+       HTML di edge; skrip pihak ketiga itu tercatat gagal dimuat di
+       render Search Console. Direktif ini melarang Cloudflare mengubah
+       badan HTML, jadi suntikan berhenti tanpa plugin dan tanpa
+       mengubah umur cache. Konsekuensi: data RUM Cloudflare berhenti. */
+    header('Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400, no-transform');
 });
 
 
@@ -2617,6 +2645,7 @@ add_action('template_redirect', function () {
     $file = gstat_page_cache_dir() . '/' . $key . '.html';
     if (is_file($file) && (time() - filemtime($file)) < 3600) {
         header('Content-Type: text/html; charset=UTF-8');
+        header('Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400, no-transform');
         header('X-GStat-Cache: HIT');
         readfile($file);
         exit;
@@ -2637,9 +2666,15 @@ add_action('template_redirect', function () {
 add_action('init', function () {
     $src = get_template_directory() . '/inc/advanced-cache.php';
     $dst = WP_CONTENT_DIR . '/advanced-cache.php';
-    if (!is_file($src)) return;
-    if (!is_file($dst) || md5_file($src) !== md5_file($dst)) {
+    if (is_file($src) && (!is_file($dst) || md5_file($src) !== md5_file($dst))) {
         @copy($src, $dst);
+    }
+    /* Versi tema baru = HTML cache lama dibuang sekali, supaya markup
+       dan header baru (mis. preload hero, no-transform) langsung
+       berlaku, tidak menunggu cache halaman kedaluwarsa 1 jam. */
+    if (get_option('gstat_page_cache_ver') !== wp_get_theme()->get('Version')) {
+        gstat_page_cache_purge();
+        update_option('gstat_page_cache_ver', wp_get_theme()->get('Version'));
     }
 });
 
