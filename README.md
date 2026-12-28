@@ -73,7 +73,7 @@ Source mentions in pillar, cluster, and Top 10 bodies link internally to the New
 
 1. Download `garuda-stat-<version>.zip` from the [Releases](https://github.com/Dediariko/garuda-stat/releases) page.
 2. In WordPress: **Appearance → Themes → Add New → Upload Theme**, choose the zip, install, and activate.
-3. Set **Settings → General**: site title and tagline describe what the site is (for example, title `GARUDA /stat`, tagline `Statistics Website & Data Statistics`) — Google reads this to learn the site's topic.
+3. Set **Settings → General**: site title and tagline describe what the site is (for example, title `GARUDA /stat`, tagline `Statistik Digital Indonesia & Dunia`) — Google reads this to learn the site's topic.
 4. Create Statistics and News posts from the dashboard menus. Fill the hero fields, mark homepage visibility, and publish. The homepage sections, schema, and meta follow automatically.
 
 Requirements: WordPress 6.x or later, PHP 7.4 or later. No plugins required — bilingual handling, schema, cache, and embeds are theme-native.

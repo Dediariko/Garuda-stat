@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.78 — 2026-12-29
+
+- Locked site identity: the Indonesian tagline is now "Statistik Digital Indonesia & Dunia" and the English homepage title reads "GARUDA /stat – Digital Statistics: Indonesia & the World" via a `document_title_parts` filter, so the English homepage no longer inherits the Indonesian Settings tagline. The homepage WebSite schema gains a per-language `alternateName` with the same identity phrase. Homepage titles, meta descriptions, OG/Twitter, and the About identity sentences were updated to match in content.
+
 ## 1.0.77 — 2026-12-28
 
 - Page resources that failed to load in Search Console are fixed at theme level. The hero image only displays on desktop (861px and up) but was downloaded with `fetchpriority="high"` on phones too, where it is `display:none`; it is now a `<picture>` whose source only matches desktop, with a matching media-limited preload, so mobile rendering no longer requests an image it never shows (News heroes, which display at every width, preload unconditionally). HTML responses now carry `Cache-Control: ... no-transform` on every path (fresh render, page-cache hit, early-cache drop-in, embed), which stops Cloudflare injecting its Web Analytics beacon script (`static.cloudflareinsights.com/beacon.min.js`) into the HTML at the edge; that third-party script was the other failed resource. Cache lifetimes are unchanged; Cloudflare RUM data collection stops as a consequence. A theme version change now also purges the page cache once so new markup and headers apply immediately.

@@ -2450,7 +2450,9 @@ add_action('wp_head', function () {
         $id = get_queried_object_id();
         $graph = [
             ['@type' => 'WebSite', '@id' => home_url('/#website'),
-                'name' => 'GARUDA /stat', 'url' => $home,
+                'name' => 'GARUDA /stat',
+                'alternateName' => $lang === 'id' ? 'Statistik Digital Indonesia & Dunia' : 'Digital Statistics: Indonesia & the World',
+                'url' => $home,
                 'description' => gstat_meta_description($id),
                 'inLanguage' => $lang === 'id' ? 'id-ID' : 'en',
                 'publisher' => ['@id' => home_url('/#organization')]],
@@ -2537,6 +2539,17 @@ add_filter('wp_robots', function ($robots) {
     return $robots;
 });
 add_filter('document_title_parts', function ($parts) {
+    // Identitas situs terkunci (pemilik, 2026-12-29): tagline Pengaturan
+    // berbahasa Indonesia, homepage Inggris memakai padanannya sendiri.
+    if (is_front_page()) {
+        $parts['title'] = 'GARUDA /stat';
+        $parts['tagline'] = 'Digital Statistics: Indonesia & the World';
+        unset($parts['site']);
+    } elseif (is_page() && get_post_field('post_name', get_queried_object_id()) === 'id') {
+        $parts['title'] = 'Statistik Digital Indonesia & Dunia';
+        $parts['site'] = 'GARUDA /stat';
+        unset($parts['tagline']);
+    }
     if (is_post_type_archive('news') && (get_query_var('gstat_news_lang') === 'id' || (isset($_GET['lang']) && $_GET['lang'] === 'id'))) {
         $parts['title'] = 'News Indonesia';
     }
