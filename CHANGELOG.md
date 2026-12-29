@@ -2,6 +2,14 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.82 — 2026-12-30
+
+- Numeric columns stay narrow on phones. Headers like Tahun/Angka/Nilai/Persen/Perubahan and bare year headers (2022-2026) are marked `gstat-narrow-N` by the table filter and capped at 82px on phones, so a key-figures table (Indikator resmi / Angka / Basis dan periode) no longer gives its percent column 34% of a 560px swipe width while cutting the basis column off at the right edge. Three-column tables with a numeric column, four-column tables with two or more, and year-plus-values tables now fit the phone screen without swiping; the metric name and basis columns get the freed space.
+
+## 1.0.81 — 2026-12-30
+
+- Space after article tables is one scale again. The swipe wrapper `.gstat-tscroll` could stack three deep when stored content already carried a wrapper from an earlier render and the `the_content` filter wrapped it again, each layer adding 30px bottom margin plus 8px padding, on top of the 34px bottom margin of `figure.wp-block-table` — over 100px of empty space before the next paragraph. The filter is now idempotent (old wrappers are stripped before wrapping once, duplicate table classes are de-duplicated), table figures carry no margin of their own, and the distance from a table to the following paragraph is 18px, the same as paragraph spacing, with the swipe scrollbar inside that distance.
+
 ## 1.0.80 — 2026-12-30
 
 - Rank columns stay narrow on phones. Rank detection in the `the_content` table filter no longer requires a `#` header: headers like "Peringkat 2025" / "Rank" / "Nomor", or a first column whose cells are all 1-3 digit numbers, now get the `gstat-hash-first` treatment. Before this, a 5-column province table gave its one-digit rank column 26% of an 840px swipe width (about 218px of empty space) and cut the province names off at the right edge. Rank columns are now 64px at every column count, the name column gets the largest share, 3-column rank+name+value tables fit the phone screen without swiping, and 4-5 column rank tables swipe minimally with names fully readable on the first screen.

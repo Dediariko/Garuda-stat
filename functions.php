@@ -158,6 +158,18 @@ add_filter('wp_check_filetype_and_ext', function ($data, $file, $filename) {
 add_filter('the_content', function ($content) {
     $colors = ['#FFD400', '#22D3EE', '#F472B6', '#A78BFA', '#FB923C', '#28C840'];
     $i = 0;
+    /* Idempoten (pemilik, 2026-12-30, screenshot ruang kosong besar
+       sesudah tabel Tahun/Indonesia): konten yang pernah tersimpan
+       dari hasil render membawa pembungkus .gstat-tscroll-nya sendiri,
+       lalu filter ini membungkus lagi tiap render — terukur tiga lapis
+       bertumpuk, tiap lapis margin-bottom 30px + padding 8px, jadi
+       ruang kosong sesudah tabel lebih dari 100px. Lepas pembungkus
+       lama (satu atau bertumpuk) sebelum membungkus ulang sekali. */
+    $content = preg_replace_callback(
+        '#(?:<div class="gstat-tscroll">\s*)+(<table\b.*?</table>)(?:\s*</div>)+#s',
+        function ($m) { return $m[1]; },
+        $content
+    );
     $content = preg_replace_callback('/<table\b([^>]*)>(.*?)<\/table>/s', function ($m) use (&$i, $colors) {
         $attrs = $m[1]; $inner = $m[2];
         preg_match_all('/<th[^>]*>(.*?)<\/th>/s', $inner, $ths);
@@ -177,6 +189,18 @@ add_filter('the_content', function ($content) {
             $rank_first = count($vals) >= 3 && !array_filter($vals, function ($v) { return !preg_match('/^\d{1,3}$/', $v); });
         }
         if ($rank_first) $classes[] = 'gstat-hash-first';
+        /* Kolom angka sempit (pemilik, 2026-12-30, screenshot tabel
+           Indikator resmi/Angka/Basis: kolom ANGKA kosong selebar
+           34% dari 560px geser, BASIS terpotong kanan). Header
+           tahun/angka/nilai/persen/perubahan dan header tahun
+           2022-2026 isinya pendek, jadi kolomnya ditandai sempit
+           per posisi; ruangnya pindah ke kolom nama dan basis. */
+        foreach ($heads as $hi => $head) {
+            if (preg_match('/^(tahun|year|angka|nilai|value|persen|percent|percentage|perubahan|change|poin|points?)\b/iu', $head)
+                || preg_match('/^\d{4}$/', $head)) {
+                $classes[] = 'gstat-narrow-' . ($hi + 1);
+            }
+        }
         /* Tabel lebar umum (pemilik, 2026-12-26): 6+ kolom yang bukan
            tabel peringkat (# ...) tidak boleh memakai grid peringkat
            26px — kolom pertamanya nama sektor/negara, bukan nomor.
@@ -185,7 +209,8 @@ add_filter('the_content', function ($content) {
         $last = $heads ? end($heads) : '';
         if (preg_match('/value|nilai|rank|visits|change|share|users|reachable|reach|figure/i', $last)) $classes[] = 'gstat-num-last';
         if (preg_match('/class="([^"]*)"/', $attrs, $cm)) {
-            $attrs = str_replace($cm[0], 'class="' . trim($cm[1] . ' ' . implode(' ', $classes)) . '"', $attrs);
+            $all = array_unique(array_filter(preg_split('/\s+/', trim($cm[1] . ' ' . implode(' ', $classes)))));
+            $attrs = str_replace($cm[0], 'class="' . implode(' ', $all) . '"', $attrs);
         } else {
             $attrs .= ' class="' . implode(' ', $classes) . '"';
         }
@@ -216,7 +241,11 @@ add_filter('the_content', function ($content) {
            memang muat tanpa pecah: tabel angka kunci #|statistik|nilai
            (3 kolom hash-first) dan kartu Top 10 (gstat-t10). */
         $hash_key = ($cols === 3 && $rank_first);
-        if ($cols >= 3 && !$hash_key && strpos($attrs, 'gstat-t10') === false) {
+        $narrow_count = count(array_filter($classes, function ($c) { return strpos($c, 'gstat-narrow-') === 0; }));
+        $fits_phone = $hash_key || ($cols === 3 && $narrow_count >= 1)
+            || ($cols === 4 && $narrow_count >= 2)
+            || ($cols === 5 && $narrow_count >= 4);
+        if ($cols >= 3 && !$fits_phone && strpos($attrs, 'gstat-t10') === false) {
             $table = '<div class="gstat-tscroll">' . $table . '</div>';
         }
         return $table;

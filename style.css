@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.80
+Version: 1.0.82
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -1185,4 +1185,74 @@ table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(2),table.gtable.gstat-co
 table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(3),table.gtable.gstat-cols-5.gstat-hash-first td:nth-child(3){width:18%!important}
 table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(4),table.gtable.gstat-cols-5.gstat-hash-first td:nth-child(4){width:18%!important}
 table.gtable.gstat-cols-6.gstat-hash-first th:first-child,table.gtable.gstat-cols-6.gstat-hash-first td:first-child{width:64px}
+}
+
+/* Ruang sesudah tabel satu skala (pemilik, 2026-12-30, screenshot
+   tabel Tahun/Indonesia: ruang kosong besar dilingkari sebelum
+   paragraf berikutnya). Penyebabnya bertumpuk tiga lapis:
+   figure.wp-block-table margin bawah 34px, pembungkus geser
+   .gstat-tscroll margin bawah 30px + padding bawah 8px, dan
+   pembungkus itu sendiri bertumpuk tiga dari konten tersimpan
+   hasil render (filter kini idempoten, lihat functions.php).
+   Skala barunya sama dengan paragraf artikel: tabel ke paragraf
+   berikutnya 18px, scrollbar di dalam jarak itu, bukan menambah
+   ruang kosong sendiri. */
+.entry-content figure.wp-block-table{margin:0}
+.gtable,.entry-content table,.wp-block-table table,.tblwrap .gtable{margin:10px 0 18px}
+.gstat-tscroll{margin:0 0 18px;padding-bottom:4px}
+.gstat-tscroll>table{margin:10px 0 0}
+.gstat-tscroll .gstat-tscroll{margin:0;padding-bottom:0}
+@media(max-width:560px){
+.gstat-tscroll{margin:0 0 18px;padding-bottom:4px}
+.gstat-tscroll>table{margin:10px 0 0}
+.entry-content figure.wp-block-table{margin:0}
+}
+
+/* Kolom angka sempit (pemilik, 2026-12-30, screenshot tabel angka
+   kunci Indikator resmi/Angka/Basis di HP: ANGKA sangat lebar
+   kosong, BASIS terpotong kanan, nama metrik ikut terpotong).
+   Filter menandai kolom tahun/angka/nilai/persen/perubahan dan
+   header tahun sebagai gstat-narrow-N. Kolom itu cukup untuk
+   persen/angka, ruangnya pindah ke nama metrik dan basis.
+   Tabel 3 kolom berkolom sempit, 4 kolom dengan 2+ sempit, dan
+   5 kolom tahun+nilai muat layar HP tanpa geser. */
+table.gtable[class*="gstat-narrow-"] th,table.gtable[class*="gstat-narrow-"] td{width:auto}
+table.gtable.gstat-narrow-1 th:nth-child(1),table.gtable.gstat-narrow-1 td:nth-child(1),
+table.gtable.gstat-narrow-2 th:nth-child(2),table.gtable.gstat-narrow-2 td:nth-child(2),
+table.gtable.gstat-narrow-3 th:nth-child(3),table.gtable.gstat-narrow-3 td:nth-child(3),
+table.gtable.gstat-narrow-4 th:nth-child(4),table.gtable.gstat-narrow-4 td:nth-child(4),
+table.gtable.gstat-narrow-5 th:nth-child(5),table.gtable.gstat-narrow-5 td:nth-child(5),
+table.gtable.gstat-narrow-6 th:nth-child(6),table.gtable.gstat-narrow-6 td:nth-child(6){
+  width:104px;font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+table.gtable.gstat-cols-3[class*="gstat-narrow-"],
+table.gtable.gstat-cols-4.gstat-narrow-3.gstat-narrow-4,
+table.gtable.gstat-cols-5.gstat-narrow-1{
+  min-width:0;width:100%;max-width:100%}
+table.gtable.gstat-narrow-1 th:nth-child(1),table.gtable.gstat-narrow-1 td:nth-child(1),
+table.gtable.gstat-narrow-2 th:nth-child(2),table.gtable.gstat-narrow-2 td:nth-child(2),
+table.gtable.gstat-narrow-3 th:nth-child(3),table.gtable.gstat-narrow-3 td:nth-child(3),
+table.gtable.gstat-narrow-4 th:nth-child(4),table.gtable.gstat-narrow-4 td:nth-child(4),
+table.gtable.gstat-narrow-5 th:nth-child(5),table.gtable.gstat-narrow-5 td:nth-child(5),
+table.gtable.gstat-narrow-6 th:nth-child(6),table.gtable.gstat-narrow-6 td:nth-child(6){
+  width:82px}
+table.gtable.gstat-cols-5[class*="gstat-narrow-"] th,table.gtable.gstat-cols-5[class*="gstat-narrow-"] td{padding-left:6px;padding-right:6px}
+}
+@media(max-width:560px){
+/* Indikator + 4 kolom tahun: nama terbaca di layar pertama,
+   tahun sempit, geser seminimal mungkin */
+table.gtable.gstat-cols-5.gstat-narrow-2.gstat-narrow-3.gstat-narrow-4.gstat-narrow-5{min-width:600px}
+table.gtable.gstat-cols-4[class*="gstat-narrow-"]:not(.gstat-hash-first){min-width:560px}
+table.gtable.gstat-cols-4.gstat-narrow-3.gstat-narrow-4{min-width:0}
+}
+@media(max-width:560px){
+table.gtable.gstat-cols-3[class*="gstat-narrow-"]:not(.gstat-t10),
+table.gtable.gstat-cols-4.gstat-narrow-3.gstat-narrow-4:not(.gstat-t10),
+table.gtable.gstat-cols-5.gstat-narrow-1:not(.gstat-t10){
+  min-width:0!important;width:100%;max-width:100%}
+}
+@media(max-width:560px){
+/* Tahun + 4 nilai: geser proporsional 600px agar header wilayah
+   tidak pecah; jarak sesudah tabel tetap 18px */
+table.gtable.gstat-cols-5.gstat-narrow-1:not(.gstat-t10){min-width:600px!important}
 }
