@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.79
+Version: 1.0.80
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -1156,4 +1156,33 @@ table.gtable.gstat-cols-7 th:first-child,table.gtable.gstat-cols-7 td:first-chil
 .gstat-dataset{margin:22px 0 10px;padding:18px 2px 4px}
 .entry-content p.gstat-dataset-note,.gstat-dataset-note{margin-top:14px}
 .gstat-panel-head{margin-top:24px}
+}
+
+/* Kolom peringkat sempit (pemilik, 2026-12-30, preseden screenshot
+   tabel provinsi di HP: kolom PERINGKAT 2025 kosong selebar 26% dari
+   840px, nama provinsi terpotong kanan). Penyebabnya peringkat hanya
+   dikenali dari header "#"; kini filter isi mengenali header
+   peringkat/rank/nomor dan kolom pertama berisi angka saja, memberi
+   kelas gstat-hash-first. Kolom peringkat tetap sempit di semua
+   jumlah kolom, kolom nama mendapat ruang terbesar, nilai cukup. */
+table.gtable.gstat-hash-first th:first-child,table.gtable.gstat-hash-first td:first-child{
+  width:64px;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-5.gstat-hash-first td:nth-child(2){width:34%}
+@media(max-width:560px){
+table.gtable.gstat-hash-first th:first-child,table.gtable.gstat-hash-first td:first-child{
+  width:64px;padding-left:8px;padding-right:2px}
+table.gtable.gstat-hash-first th:first-child{font-size:8.5px;letter-spacing:0;white-space:normal;overflow-wrap:break-word}
+/* 3 kolom peringkat+nama+nilai muat layar HP tanpa geser */
+table.gtable.gstat-cols-3.gstat-hash-first{min-width:0;width:100%;max-width:100%}
+table.gtable.gstat-cols-3.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-3.gstat-hash-first td:nth-child(2){width:auto}
+/* 4-5 kolom peringkat: geser seminimal mungkin, nama terbaca utuh
+   di layar pertama karena kolom peringkat tidak lagi melebar */
+table.gtable.gstat-cols-4.gstat-hash-first:not(.gstat-t10){min-width:560px}
+table.gtable.gstat-cols-4.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-4.gstat-hash-first td:nth-child(2){width:36%}
+table.gtable.gstat-cols-5.gstat-hash-first{min-width:600px}
+table.gtable.gstat-cols-5.gstat-hash-first th:first-child,table.gtable.gstat-cols-5.gstat-hash-first td:first-child{width:64px!important}
+table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-5.gstat-hash-first td:nth-child(2){width:34%!important}
+table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(3),table.gtable.gstat-cols-5.gstat-hash-first td:nth-child(3){width:18%!important}
+table.gtable.gstat-cols-5.gstat-hash-first th:nth-child(4),table.gtable.gstat-cols-5.gstat-hash-first td:nth-child(4){width:18%!important}
+table.gtable.gstat-cols-6.gstat-hash-first th:first-child,table.gtable.gstat-cols-6.gstat-hash-first td:first-child{width:64px}
 }

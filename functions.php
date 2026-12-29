@@ -164,12 +164,24 @@ add_filter('the_content', function ($content) {
         $heads = array_map(function ($h) { return trim(wp_strip_all_tags($h)); }, $ths[1]);
         $cols = max(1, count($heads));
         $classes = ['gtable', 'gstat-cols-' . $cols];
-        if ($heads && $heads[0] === '#') $classes[] = 'gstat-hash-first';
+        /* Kolom peringkat (pemilik, 2026-12-30, preseden screenshot tabel
+           provinsi: header "Peringkat 2025" bukan "#", jadi tidak kena
+           gstat-hash-first dan kolom angka satu digit melebar 26% dari
+           840px). Peringkat dikenali dari header peringkat/rank/nomor
+           atau isi kolom pertama yang semuanya angka 1-3 digit. */
+        $first_head = $heads[0] ?? '';
+        $rank_first = (bool) preg_match('/^(#|no\.?|nomor|peringkat|rank|ranking)\b/iu', $first_head);
+        if (!$rank_first && $cols >= 3) {
+            preg_match_all('/<tr\b[^>]*>\s*<td\b[^>]*>(.*?)<\/td>/s', $inner, $first_cells);
+            $vals = array_map(function ($v) { return trim(wp_strip_all_tags($v)); }, $first_cells[1]);
+            $rank_first = count($vals) >= 3 && !array_filter($vals, function ($v) { return !preg_match('/^\d{1,3}$/', $v); });
+        }
+        if ($rank_first) $classes[] = 'gstat-hash-first';
         /* Tabel lebar umum (pemilik, 2026-12-26): 6+ kolom yang bukan
            tabel peringkat (# ...) tidak boleh memakai grid peringkat
            26px — kolom pertamanya nama sektor/negara, bukan nomor.
            Kelas gstat-wide membuat CSS menumpuknya berlabel di HP. */
-        if ($cols >= 6 && (!$heads || $heads[0] !== '#')) $classes[] = 'gstat-wide';
+        if ($cols >= 6 && !$rank_first) $classes[] = 'gstat-wide';
         $last = $heads ? end($heads) : '';
         if (preg_match('/value|nilai|rank|visits|change|share|users|reachable|reach|figure/i', $last)) $classes[] = 'gstat-num-last';
         if (preg_match('/class="([^"]*)"/', $attrs, $cm)) {
@@ -203,7 +215,7 @@ add_filter('the_content', function ($content) {
            per huruf, dan tidak dipaksa muat layar. Pengecualian yang
            memang muat tanpa pecah: tabel angka kunci #|statistik|nilai
            (3 kolom hash-first) dan kartu Top 10 (gstat-t10). */
-        $hash_key = ($cols === 3 && $heads && $heads[0] === '#');
+        $hash_key = ($cols === 3 && $rank_first);
         if ($cols >= 3 && !$hash_key && strpos($attrs, 'gstat-t10') === false) {
             $table = '<div class="gstat-tscroll">' . $table . '</div>';
         }

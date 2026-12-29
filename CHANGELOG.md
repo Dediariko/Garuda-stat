@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.80 — 2026-12-30
+
+- Rank columns stay narrow on phones. Rank detection in the `the_content` table filter no longer requires a `#` header: headers like "Peringkat 2025" / "Rank" / "Nomor", or a first column whose cells are all 1-3 digit numbers, now get the `gstat-hash-first` treatment. Before this, a 5-column province table gave its one-digit rank column 26% of an 840px swipe width (about 218px of empty space) and cut the province names off at the right edge. Rank columns are now 64px at every column count, the name column gets the largest share, 3-column rank+name+value tables fit the phone screen without swiping, and 4-5 column rank tables swipe minimally with names fully readable on the first screen.
+
 ## 1.0.79 — 2026-12-29
 
 - Chapter lists ("01 Title — note", anchor links) now render as proper numbering: the number sits in its own left-aligned column outside the link, the chapter title stays a dotted-underline link, and the note plus wrapped lines align in the text column (grid, 38px number column, 34px on phones). A theme `the_content` filter transforms the manual chapter lists site-wide, so every statistics/pillar page with the pattern is aligned without content edits. The obsolete dequeue block for the deleted sticky-header mu-plugin is removed.
