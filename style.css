@@ -1174,7 +1174,7 @@ table.gtable.gstat-hash-first th:first-child,table.gtable.gstat-hash-first td:fi
 table.gtable.gstat-hash-first th:first-child{font-size:8.5px;letter-spacing:0;white-space:normal;overflow-wrap:break-word}
 /* 3 kolom peringkat+nama+nilai muat layar HP tanpa geser */
 table.gtable.gstat-cols-3.gstat-hash-first{min-width:0;width:100%;max-width:100%}
-table.gtable.gstat-cols-3.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-3.gstat-hash-first td:nth-child(2){width:auto}
+table.gtable.gstat-cols-3.gstat-hash-first th:nth-child(2),table.gtable.gstat-cols-3.gstat-hash-first td:nth-child(2){width:52%}
 /* 4-5 kolom peringkat: geser seminimal mungkin, nama terbaca utuh
    di layar pertama karena kolom peringkat tidak lagi melebar */
 table.gtable.gstat-cols-4.gstat-hash-first:not(.gstat-t10){min-width:560px}
