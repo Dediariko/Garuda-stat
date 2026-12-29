@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.78
+Version: 1.0.79
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -732,11 +732,13 @@ body.gstat-lock{overflow:hidden}
 .entry-content ol{counter-reset:gstat-num}
 .entry-content ol>li{counter-increment:gstat-num;position:relative;padding-left:38px}
 .entry-content ol>li::before{content:counter(gstat-num,decimal-leading-zero);position:absolute;left:0;top:12px;font-weight:800;color:#FB923C;font-variant-numeric:tabular-nums}
-.entry-content ul:has(>li>a[href^="#"])>li{padding-left:30px;text-indent:-30px}
 @media(max-width:560px){
 .entry-content ol>li{padding-left:34px}
-.entry-content ul:has(>li>a[href^="#"])>li{padding-left:28px;text-indent:-28px}
 }
+.entry-content ul.gstat-chapters>li{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:6px;padding-left:0;text-indent:0}
+.entry-content .gstat-chap-num{font-weight:800;color:#FB923C;font-variant-numeric:tabular-nums}
+.entry-content .gstat-chap-text{min-width:0}
+@media(max-width:560px){.entry-content ul.gstat-chapters>li{grid-template-columns:34px minmax(0,1fr)}}
 
 /* Tautan langsung dari angka kunci ke halaman statistiknya: tetap
    terbaca angka, tanda halus garis bawah titik, area sentuh cukup HP. */

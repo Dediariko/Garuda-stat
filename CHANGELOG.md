@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.79 — 2026-12-29
+
+- Chapter lists ("01 Title — note", anchor links) now render as proper numbering: the number sits in its own left-aligned column outside the link, the chapter title stays a dotted-underline link, and the note plus wrapped lines align in the text column (grid, 38px number column, 34px on phones). A theme `the_content` filter transforms the manual chapter lists site-wide, so every statistics/pillar page with the pattern is aligned without content edits. The obsolete dequeue block for the deleted sticky-header mu-plugin is removed.
+
 ## 1.0.78 — 2026-12-29
 
 - Locked site identity: the Indonesian tagline is now "Statistik Digital Indonesia & Dunia" and the English homepage title reads "GARUDA /stat – Digital Statistics: Indonesia & the World" via a `document_title_parts` filter, so the English homepage no longer inherits the Indonesian Settings tagline. The homepage WebSite schema gains a per-language `alternateName` with the same identity phrase. Homepage titles, meta descriptions, OG/Twitter, and the About identity sentences were updated to match in content.

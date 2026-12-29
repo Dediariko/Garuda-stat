@@ -2513,17 +2513,6 @@ add_action('init', function () {
     wp_register_sitemap_provider('archives', $provider);
 });
 
-/** Header sticky kini dari tema sendiri (CSS di style.css, JS di
- *  garuda-stat.js). Mu-plugin lama "Garuda /stat Sticky Header" masih
- *  terpasang di server; output inline-nya dimatikan di sini supaya
- *  tidak dobel. File mu-plugin dapat dihapus dari server kapan pun
- *  tanpa mengubah tampilan. */
-add_action('wp_enqueue_scripts', function () {
-    wp_dequeue_style('garuda-stat-sticky-header');
-    wp_deregister_style('garuda-stat-sticky-header');
-    wp_dequeue_script('garuda-stat-sticky-header');
-    wp_deregister_script('garuda-stat-sticky-header');
-}, 999);
 
 
 /** Recheck SEO tema (pemilik, 2026-12-21): pencarian noindex, judul arsip
@@ -3010,3 +2999,30 @@ add_action('template_redirect', function () {
     }
     exit;
 }, 0);
+
+/* Daftar bab manual ("01 Judul — keterangan", tautan jangkar) ditampilkan
+   sebagai penomoran grid: nomor di kolom sendiri di luar tautan, judul bab
+   tetap tautan, keterangan rata dalam kolom teks (pemilik, 2026-12-29). */
+add_filter('the_content', function ($content) {
+    if (strpos($content, '<li><a href="#') === false) return $content;
+    return preg_replace_callback('/<ul([^>]*)>(.*?)<\/ul>/s', function ($m) {
+        $items = $m[2];
+        $total = preg_match_all('/<li>/', $items);
+        $chap = preg_match_all('/<li><a href="#[^"]+">\d{2} /', $items);
+        if ($total < 2 || $chap < $total) return $m[0];
+        $items = preg_replace(
+            '/<li><a href="(#[^"]+)">(\d{2}) ([^<]+)<\/a>/',
+            '<li><span class="gstat-chap-num" aria-hidden="true">$2</span><span class="gstat-chap-text"><a href="$1">$3</a>',
+            $items
+        );
+        $items = str_replace('</li>', '</span></li>', $items);
+        $attrs = $m[1];
+        if (preg_match('/class="([^"]*)"/', $attrs)) {
+            $attrs = preg_replace('/class="([^"]*)"/', 'class="$1 gstat-chapters"', $attrs, 1);
+        } else {
+            $attrs .= ' class="gstat-chapters"';
+        }
+        return '<ul' . $attrs . '>' . $items . '</ul>';
+    }, $content);
+}, 20);
+
