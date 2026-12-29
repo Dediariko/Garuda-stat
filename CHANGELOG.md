@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.83 — 2026-12-30
+
+- Table headers align left with their cell content. The last column header was right-aligned by an old rule while its text cells were left-aligned, so "BASIS DAN PERIODE" floated at the right edge above left-aligned basis text. All table headers are now left-aligned with the same padding as their cells. The same release guarantees three-column key-figures tables (Indikator / Angka / Basis) fit the phone screen: measured at 390px the table is 350px wide with columns 133.5 / 82 / 133.5px, after the public stylesheet had been served as an intermediate 1.0.82 from the edge cache and the table still swiped at 560px, pushing the indicator column off-screen.
+
 ## 1.0.82 — 2026-12-30
 
 - Numeric columns stay narrow on phones. Headers like Tahun/Angka/Nilai/Persen/Perubahan and bare year headers (2022-2026) are marked `gstat-narrow-N` by the table filter and capped at 82px on phones, so a key-figures table (Indikator resmi / Angka / Basis dan periode) no longer gives its percent column 34% of a 560px swipe width while cutting the basis column off at the right edge. Three-column tables with a numeric column, four-column tables with two or more, and year-plus-values tables now fit the phone screen without swiping; the metric name and basis columns get the freed space.

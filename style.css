@@ -4,7 +4,7 @@ Theme URI: https://stat.garuda.website/
 Author: Garuda Website
 Author URI: https://garuda.website/
 Description: Tema laporan data Garuda /stat — gelap minimalis tanpa kapsul, header menyatu latar, hamburger dua garis tak sama panjang, tabel ramping palet Garuda Themes, tautan kontekstual di badan artikel. Homepage EN dan ID sebagai halaman terpisah, template single News dengan hero objek.
-Version: 1.0.82
+Version: 1.0.83
 License: GNU General Public License v2 or later
 Text Domain: garuda-stat
 */
@@ -17,7 +17,6 @@ a{color:#67e8f9;text-decoration:none}button{font:inherit;cursor:pointer}
 /* Tabel ramping minimalis, palet Garuda: header teks kecil bukan blok, bar aksen 2px */
 .gtable{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:14px;line-height:1.55}
 .gtable th{background:transparent;color:#67e8f9;text-align:left;padding:8px 12px;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid rgba(103,232,249,.35)}
-.gtable th:last-child{text-align:right}
 .gtable td{padding:11px 12px;border-bottom:1px solid rgba(217,217,217,.14);color:#dbe7f2;vertical-align:baseline}
 .gtable tbody tr:nth-child(odd) td{background:rgba(255,255,255,.025)}
 .gtable tbody tr:nth-child(even) td{background:transparent}
@@ -482,7 +481,7 @@ button.metric{background:transparent;border:0;border-top:1px solid rgba(148,184,
 .gtable td strong,.entry-content td strong{color:#fff}
 .gtable small,.entry-content td small{display:block;color:#8fa6bc;font-size:12px;line-height:1.5;margin-top:2px}
 /* Kolom nilai rata kanan, tebal secukupnya */
-table.gstat-num-last th:last-child,table.gstat-num-last td:last-child{text-align:right}
+table.gstat-num-last td:last-child{text-align:right}
 table.gstat-num-last td:last-child{font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 /* Proporsi kolom per jumlah kolom */
 table.gstat-cols-2 th:first-child,table.gstat-cols-2 td:first-child{width:68%}
@@ -1255,4 +1254,32 @@ table.gtable.gstat-cols-5.gstat-narrow-1:not(.gstat-t10){
 /* Tahun + 4 nilai: geser proporsional 600px agar header wilayah
    tidak pecah; jarak sesudah tabel tetap 18px */
 table.gtable.gstat-cols-5.gstat-narrow-1:not(.gstat-t10){min-width:600px!important}
+}
+
+/* Header tabel rata kiri sejajar isi (pemilik, 2026-12-30,
+   screenshot tabel Indikator resmi/Angka/Basis: header BASIS DAN
+   PERIODE rata kanan sedangkan isi teksnya rata kiri, tidak
+   sejajar; kolom indikator terdorong keluar layar). Penyebab
+   ganda: aturan lama .gtable th:last-child rata kanan, dan CSS
+   publik masih versi antara 1.0.82 dari cache tepi sehingga
+   tabel 3 kolom berkolom sempit tetap lebar geser 560px di layar
+   350px (indikator 238px, angka 82px, basis 238px). Kini semua
+   header rata kiri dengan padding sama seperti sel isinya, dan
+   tabel angka kunci 3 kolom muat layar HP: indikator dan basis
+   berbagi sisa ruang sama rata, angka sempit di tengah. */
+.gtable th,.entry-content th,.wp-block-table th{text-align:left}
+@media(max-width:560px){
+table.gtable.gstat-cols-3[class*="gstat-narrow-"]:not(.gstat-t10){
+  min-width:0!important;width:100%;max-width:100%;table-layout:fixed}
+table.gtable.gstat-cols-3.gstat-narrow-2 th:first-child,
+table.gtable.gstat-cols-3.gstat-narrow-2 td:first-child,
+table.gtable.gstat-cols-3.gstat-narrow-2 th:nth-child(3),
+table.gtable.gstat-cols-3.gstat-narrow-2 td:nth-child(3){
+  width:calc((100% - 82px)/2)}
+table.gtable.gstat-cols-3[class*="gstat-narrow-"] th,
+table.gtable.gstat-cols-3[class*="gstat-narrow-"] td{
+  padding-left:6px;padding-right:6px}
+table.gtable.gstat-cols-3[class*="gstat-narrow-"] th:first-child,
+table.gtable.gstat-cols-3[class*="gstat-narrow-"] td:first-child{
+  padding-left:10px}
 }
