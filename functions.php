@@ -316,6 +316,30 @@ add_action('wp_head', function () {
     if ($schema) echo '<script type="application/ld+json">' . $schema . '</script>' . "\n";
 });
 
+/** Tautan badan ke arsip edisi yang belum terbit dilepas jadi teks
+ *  biasa (pemilik, 2026-12-31): arsip tahun berjalan dijadwalkan
+ *  terbit tahun berikutnya bertahap, halaman hidup tidak menaut
+ *  arsip yang belum terbit. Tautan hidup lagi sendiri sesudah
+ *  arsipnya terbit, tanpa edit konten. */
+add_filter('the_content', function ($content) {
+    if (strpos($content, '/statistics/') === false) return $content;
+    static $future_slugs = null;
+    if ($future_slugs === null) {
+        $future_slugs = [];
+        $future = get_posts(['post_type' => 'statistik', 'post_status' => 'future',
+                             'posts_per_page' => -1, 'fields' => 'ids']);
+        foreach ($future as $fid) $future_slugs[get_post_field('post_name', $fid)] = true;
+    }
+    if (!$future_slugs) return $content;
+    return preg_replace_callback(
+        '#<a\b[^>]*href="https://stat\.garuda\.website/statistics/([^"/]+)/"[^>]*>(.*?)</a>#s',
+        function ($m) use ($future_slugs) {
+            return isset($future_slugs[$m[1]]) ? $m[2] : $m[0];
+        },
+        $content
+    );
+}, 5);
+
 /** Daftar arsip edisi PDF tahunan di awal halaman, tepat di bawah hero.
  *  Field dasbor _gstat_pdf_editions: JSON [{"year":2026,"label":"Desember 2026","url":"https://...pdf"}]
  *  atau baris "2026 | Desember 2026 | https://...pdf" per edisi. Edisi lama tetap
@@ -360,7 +384,24 @@ function gstat_pdf_editions_list($id) {
             $items[] = ['year' => $year, 'label' => $label, 'value' => null, 'display' => '', 'metric' => '', 'page' => '', 'url' => $url];
         }
     }
-    $items = array_values(array_filter($items, function ($i) { return !empty($i['url']); }));
+    /* Arsip online terbit setelah statistik berganti tahun (pemilik,
+       2026-12-31): edisi tahun berjalan tidak tampil sebagai suplemen
+       duplikat halaman hidup. Kartu edisi hanya tampil bila halaman
+       arsipnya sudah terbit; edisi PDF tanpa halaman arsip hanya
+       tampil untuk tahun-tahun sebelumnya. Kartu muncul sendiri
+       sesudah arsipnya terbit, tanpa edit meta. */
+    $current_year = (int) current_time('Y');
+    $items = array_values(array_filter($items, function ($i) use ($current_year) {
+        if (empty($i['url'])) return false;
+        if (!empty($i['page'])) {
+            $slug = trim((string) wp_parse_url($i['page'], PHP_URL_PATH), '/');
+            $slug = basename($slug);
+            $target = get_page_by_path($slug, OBJECT, 'statistik');
+            if ($target) return $target->post_status === 'publish';
+            return $i['year'] === 0 || $i['year'] < $current_year;
+        }
+        return $i['year'] === 0 || $i['year'] < $current_year;
+    }));
     usort($items, function ($a, $b) { return $b['year'] <=> $a['year']; });
     return $items;
 }
