@@ -492,6 +492,40 @@ function gstat_pdf_edition_html($id = null) {
 }
 
 /** Render hero Garuda /stat dari data post: kicker merek, judul, verdict, angka besar count-up, spark, caption, SCROLL. */
+
+/** Breadcrumb halus di atas judul (pemilik, 2026-12-31): menggantikan
+ *  label NEWS/STATISTIK dan tautan kembali, jalur sama dengan schema
+ *  BreadcrumbList. Judul pendek: judul hero atau judul sebelum titik dua. */
+function gstat_breadcrumb_crumbs($id) {
+    $post = get_post($id); if (!$post) return [];
+    $lang = gstat_lang();
+    $crumbs = [[$lang === 'id' ? 'Beranda' : 'Home', $lang === 'id' ? home_url('/id/') : home_url('/')]];
+    if ($post->post_type === 'statistik') {
+        $crumbs[] = [$lang === 'id' ? 'Statistik' : 'Statistics', $lang === 'id' ? home_url('/statistik/') : home_url('/statistics/')];
+    } elseif ($post->post_type === 'news') {
+        $crumbs[] = ['News', $lang === 'id' ? home_url('/berita/') : home_url('/news/')];
+    } elseif (get_post_meta($id, '_gstat_top10_data', true) || get_post_meta($id, '_gstat_explorer', true)) {
+        $crumbs[] = [$lang === 'id' ? '10 Teratas' : 'Top 10', $lang === 'id' ? home_url('/10-teratas/') : home_url('/top-10/')];
+    }
+    $short = get_post_meta($id, '_gstat_hero_title', true);
+    if (!$short) { $short = get_the_title($id); $pos = mb_strpos($short, ':'); if ($pos !== false && $pos > 8) $short = mb_substr($short, 0, $pos); }
+    $crumbs[] = [$short, get_permalink($id)];
+    return $crumbs;
+}
+function gstat_breadcrumb_html() {
+    $crumbs = gstat_breadcrumb_crumbs(get_queried_object_id());
+    if (count($crumbs) < 2) return '';
+    $lang = gstat_lang();
+    $out = '<nav class="gstat-breadcrumb" aria-label="' . ($lang === 'id' ? 'Jejak halaman' : 'Breadcrumb') . '"><ol>';
+    foreach ($crumbs as $i => $c) {
+        $last = $i === count($crumbs) - 1;
+        $out .= '<li>' . ($last
+            ? '<span aria-current="page">' . esc_html($c[0]) . '</span>'
+            : '<a href="' . esc_url($c[1]) . '">' . esc_html($c[0]) . '</a>') . '</li>';
+    }
+    return $out . '</ol></nav>';
+}
+
 function gstat_render_hero() {
     $id = get_queried_object_id();
     $title = get_post_meta($id, '_gstat_hero_title', true);
@@ -515,6 +549,7 @@ function gstat_render_hero() {
 <?php if ($hero_img) : ?><picture class="gstat-hero-bg"><source media="(min-width:861px)" srcset="<?php echo esc_url($hero_img); ?>"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="<?php if ($hero_w && $hero_h) : ?> width="<?php echo esc_attr($hero_w); ?>" height="<?php echo esc_attr($hero_h); ?>"<?php endif; ?> alt="" aria-hidden="true" fetchpriority="high" decoding="async"></picture><?php endif; ?>
 <canvas class="ink" aria-hidden="true"></canvas>
 <div class="gstat-hero-in">
+<?php echo gstat_breadcrumb_html(); ?>
 <div class="gstat-hero-brand"><?php echo esc_html(get_theme_mod('gstat_hero_brand', 'DATA')); ?> <em><?php echo esc_html(get_theme_mod('gstat_hero_brand_suffix', '/report')); ?></em></div>
 <h1><?php echo esc_html($title); ?></h1>
 <?php if ($verdict) : ?><p class="verdict"><?php echo wp_kses($verdict, ['b' => [], 'strong' => [], 'em' => []]); ?></p><?php endif; ?>
@@ -2652,7 +2687,7 @@ add_action('wp_head', function () {
             : ['Statistics', home_url('/statistics/')];
     } elseif ($post->post_type === 'news') {
         $section = $lang === 'id'
-            ? ['News Indonesia', home_url('/berita/')]
+            ? ['News', home_url('/berita/')]
             : ['News', home_url('/news/')];
     } elseif (get_post_meta($id, '_gstat_top10_data', true) || get_post_meta($id, '_gstat_explorer', true)) {
         $section = $lang === 'id'

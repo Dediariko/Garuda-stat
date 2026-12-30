@@ -2,6 +2,14 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.85 — 2026-12-31
+
+- Breadcrumb replaces the section label above the title. News and statistics pages no longer show a bare NEWS/STATISTIK tag (and News drops its separate back link); instead a fine breadcrumb — Beranda/Home, then News or Statistik/Statistics, then a short page title — sits above the heading, with dotted-underline links and phone-proportional sizing. Statistics heroes carry the breadcrumb above the brand line. The visible trail and the BreadcrumbList schema now share one source (`gstat_breadcrumb_crumbs()`), so the schema names and URLs always match what the reader sees.
+
+## 1.0.84 — 2026-12-31
+
+- Edition archive cards only appear once the archive itself is published. A live statistics page no longer links to its current-year archive edition before that archive is released the following year, and body links to scheduled archives are unlinked until publication; edition PDFs without an archive page are limited to previous years. The card and its PDF appear automatically once the archive goes live.
+
 ## 1.0.83 — 2026-12-30
 
 - Table headers align left with their cell content. The last column header was right-aligned by an old rule while its text cells were left-aligned, so "BASIS DAN PERIODE" floated at the right edge above left-aligned basis text. All table headers are now left-aligned with the same padding as their cells. The same release guarantees three-column key-figures tables (Indikator / Angka / Basis) fit the phone screen: measured at 390px the table is 350px wide with columns 133.5 / 82 / 133.5px, after the public stylesheet had been served as an intermediate 1.0.82 from the edge cache and the table still swiped at 560px, pushing the indicator column off-screen.

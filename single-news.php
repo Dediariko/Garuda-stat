@@ -7,8 +7,7 @@ $lang = gstat_lang();
 ?>
 <main class="screen on news-single">
 <div class="wrap">
-<a class="back" href="<?php echo esc_url(home_url($lang === 'id' ? '/berita/' : '/news/')); ?>">← News</a>
-<div><span class="tag">NEWS</span></div>
+<?php echo gstat_breadcrumb_html(); ?>
 <h1><?php the_title(); ?></h1>
 <p class="meta"><?php
 if ($lang === 'id') { $bulan = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; echo esc_html(get_the_date('j') . ' ' . $bulan[(int) get_the_date('n')] . ' ' . get_the_date('Y')); }
