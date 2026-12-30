@@ -5,7 +5,6 @@
 <div class="wrap entry-content" id="chapters"><?php the_content(); ?><?php echo gstat_share_html('bottom'); ?></div>
 <?php else : ?>
 <div class="wrap gstat-page">
-<?php echo gstat_breadcrumb_html(); ?>
 <h1><?php the_title(); ?></h1>
 <?php if (has_excerpt()) : ?><p class="lead"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>
 <?php echo gstat_share_html('top'); ?>

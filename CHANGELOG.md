@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.86 — 2026-12-31
+
+- Breadcrumb is News-only. Statistics, pillar, and Top 10 heroes no longer carry a breadcrumb above the brand line; the fine Beranda/Home — News — short-title trail stays on News articles, and the BreadcrumbList schema is emitted only where that visible trail exists.
+
 ## 1.0.85 — 2026-12-31
 
 - Breadcrumb replaces the section label above the title. News and statistics pages no longer show a bare NEWS/STATISTIK tag (and News drops its separate back link); instead a fine breadcrumb — Beranda/Home, then News or Statistik/Statistics, then a short page title — sits above the heading, with dotted-underline links and phone-proportional sizing. Statistics heroes carry the breadcrumb above the brand line. The visible trail and the BreadcrumbList schema now share one source (`gstat_breadcrumb_crumbs()`), so the schema names and URLs always match what the reader sees.
