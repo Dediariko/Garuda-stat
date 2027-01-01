@@ -8,6 +8,12 @@
  */
 if (!defined('ABSPATH')) exit;
 
+/** Yoast SEO fondasi standar (pemilik, 2027-01-02): bila Yoast aktif,
+ *  canonical/meta/OG/schema dasar/sitemap milik Yoast; tema hanya
+ *  hreflang EN/ID, FAQ, ItemList, Dataset, breadcrumb News, news-sitemap. */
+function gstat_yoast_active() { return defined('WPSEO_VERSION'); }
+add_filter('wpseo_schema_article_post_types', function ($types) { return array_merge($types, ['statistik', 'news']); });
+
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
@@ -124,14 +130,14 @@ add_action('init', function () {
         'labels' => ['name' => 'Statistics', 'singular_name' => 'Statistics'],
         'public' => true, 'has_archive' => true, 'show_in_rest' => true,
         'menu_icon' => 'dashicons-chart-bar',
-        'supports' => ['title', 'editor', 'excerpt', 'thumbnail', 'custom-fields'],
+        'supports' => ['title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'author'],
         'rewrite' => ['slug' => 'statistics'],
     ]);
     register_post_type('news', [
         'labels' => ['name' => 'News', 'singular_name' => 'News'],
         'public' => true, 'has_archive' => true, 'show_in_rest' => true,
         'menu_icon' => 'dashicons-megaphone',
-        'supports' => ['title', 'editor', 'excerpt', 'thumbnail', 'custom-fields'],
+        'supports' => ['title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'author'],
         'rewrite' => ['slug' => 'news'],
     ]);
     register_post_meta('news', '_gstat_source', ['show_in_rest' => true, 'single' => true, 'type' => 'string', 'auth_callback' => function () { return current_user_can('edit_posts'); }]);
@@ -311,6 +317,7 @@ add_action('init', function () {
 
 /** Schema Article/FAQ dari post meta _gstat_schema (bukan script tempelan di isi). */
 add_action('wp_head', function () {
+    if (gstat_yoast_active()) return;
     if (!is_singular(['page', 'statistik'])) return;
     $schema = get_post_meta(get_queried_object_id(), '_gstat_schema_override', true);
     if ($schema) echo '<script type="application/ld+json">' . $schema . '</script>' . "\n";
@@ -508,6 +515,13 @@ function gstat_breadcrumb_crumbs($id) {
     return $crumbs;
 }
 function gstat_breadcrumb_html() {
+    /* Pemilik 2027-01-02: yang bentrok tema pakai Yoast, termasuk
+       breadcrumb tampil News. Tema hanya membungkus gaya. */
+    if (gstat_yoast_active() && function_exists('yoast_breadcrumb') && is_singular('news')) {
+        $lang = gstat_lang();
+        $bc = yoast_breadcrumb('<nav class="gstat-breadcrumb" aria-label="' . ($lang === 'id' ? 'Jejak halaman' : 'Breadcrumb') . '">', '</nav>', false);
+        return $bc ?: '';
+    }
     $crumbs = gstat_breadcrumb_crumbs(get_queried_object_id());
     if (count($crumbs) < 2) return '';
     $lang = gstat_lang();
@@ -520,6 +534,15 @@ function gstat_breadcrumb_html() {
     }
     return $out . '</ol></nav>';
 }
+
+add_filter('wpseo_breadcrumb_links', function ($links) {
+    if (!is_singular('news') || gstat_lang() !== 'id') return $links;
+    foreach ($links as &$l) {
+        if (($l['url'] ?? '') === home_url('/')) { $l['url'] = home_url('/id/'); $l['text'] = 'Beranda'; }
+        if (($l['url'] ?? '') === home_url('/news/')) { $l['url'] = home_url('/berita/'); }
+    }
+    return $links;
+});
 
 function gstat_render_hero() {
     $id = get_queried_object_id();
@@ -945,7 +968,7 @@ add_action('wp_head', function () {
     $og_custom = (bool) $img;
     if (!$img) $img = get_the_post_thumbnail_url($id, 'full');
     if (!$img) $img = gstat_og_fallback_image();
-    if ($desc) echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
+    if ($desc && !gstat_yoast_active()) echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
     $pair = (int) get_post_meta($id, '_gstat_pair_id', true);
     $urls = null;
     if ($pair && get_post_status($pair) === 'publish') {
@@ -976,6 +999,7 @@ add_action('wp_head', function () {
         $xdefault = !empty($urls['en']) ? $urls['en'] : $url;
         echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($xdefault) . '">' . "\n";
     }
+    if (gstat_yoast_active()) return; // OG/Twitter milik Yoast, hreflang di atas tetap tema
     $type = is_front_page() || in_array(get_post_field('post_name', $id), ['id', 'statistik', 'top-10', '10-teratas'], true) ? 'website' : 'article';
     echo '<meta property="og:title" content="' . esc_attr(get_the_title($id)) . '">' . "\n";
     if ($desc) echo '<meta property="og:description" content="' . esc_attr($desc) . '">' . "\n";
@@ -1013,8 +1037,9 @@ add_action('wp_head', function () {
  *  tautan, Sematkan) di penjelajah data dan tabel angka kunci semua
  *  halaman statistik/pilar. Semua dari data post — penulis tidak menulis
  *  apa pun. Pola semat mengikuti Garuda Blog: iframe ringan tinggi tetap,
- *  textarea kode + tombol "Salin kode semat", baris atribusi dua tautan
- *  (judul artikel + GARUDA /stat) di dalam widget. */
+ *  textarea kode + tombol "Salin kode semat". Di dalam widget tidak ada
+ *  baris atribusi sumber (pemilik, 2026-12-31); kredit hanya di luar
+ *  iframe pada kode salin pilot eksternal. */
 function gstat_is_stat_page($post) {
     if (!$post) return false;
     if ($post->post_type === 'statistik') return true;
@@ -1034,7 +1059,7 @@ function gstat_labels($lang) {
         'close' => 'Tutup', 'info_title' => 'Metodologi & sumber',
         'key_figure' => 'Angka utama', 'updated' => 'Diperbarui',
         'embed_title' => 'Data siap disematkan',
-        'embed_subtitle' => 'Data penting yang layak dikutip, bebas disematkan. Judul menaut ke artikel, GARUDA /stat menaut ke homepage.',
+        'embed_subtitle' => 'Data penting yang layak dikutip, bebas disematkan. Judul di dalam widget menaut ke artikel asalnya.',
         'embed_preview' => 'Pratinjau di situs Anda', 'embed_site' => 'situs-anda.com',
         'embed_width' => 'Lebar', 'embed_height' => 'Tinggi', 'embed_theme' => 'Tema',
         'embed_responsive' => 'Responsif', 'embed_compact' => 'Ringkas', 'embed_wide' => 'Lebar',
@@ -1052,7 +1077,7 @@ function gstat_labels($lang) {
         'close' => 'Close', 'info_title' => 'Methodology & sources',
         'key_figure' => 'Key figure', 'updated' => 'Updated',
         'embed_title' => 'Data ready to embed',
-        'embed_subtitle' => 'Important data worth citing, free to embed. The title links to the article, GARUDA /stat links home.',
+        'embed_subtitle' => 'Important data worth citing, free to embed. The title inside the widget links to the source article.',
         'embed_preview' => 'Preview on your site', 'embed_site' => 'your-site.com',
         'embed_width' => 'Width', 'embed_height' => 'Height', 'embed_theme' => 'Theme',
         'embed_responsive' => 'Responsive', 'embed_compact' => 'Compact', 'embed_wide' => 'Wide',
@@ -1108,13 +1133,92 @@ function gstat_embed_url($post, $kind = '', $theme = 'auto') {
     return add_query_arg($args, get_permalink($post));
 }
 function gstat_embed_height($kind = '') { return $kind === 'hero' ? 520 : ($kind === 'table' ? 980 : 800); }
+/* Pilot embed 2026-12-31: baris kredit DI LUAR iframe dalam kode salin
+   hanya untuk slug ini (kluster Instagram, dipilih karena News
+   pendukungnya terbukti peringkat halaman 1 Google untuk kata kunci
+   relevan, bukan asal populer), supaya tautannya jadi backlink halaman penyemat
+   (tautan di dalam iframe tidak dihitung). Sapuan menunggu vonis pilot
+   28 hari; perluas lewat filter ini, bukan sunting daftar di tempat lain. */
+function gstat_embed_credit_slugs() {
+    return (array) apply_filters('gstat_embed_credit_slugs', ['statistik-instagram']);
+}
+function gstat_embed_has_credit($post) {
+    return in_array($post->post_name, gstat_embed_credit_slugs(), true);
+}
+function gstat_embed_credit_html($post, $title) {
+    return '<p style="margin:6px 0 0;font:12px/1.5 -apple-system,\'Segoe UI\',Roboto,sans-serif;color:#5b6b7a">Data: <a href="'
+        . esc_url(get_permalink($post)) . '" style="color:#0e7490;text-decoration:underline">'
+        . esc_html($title) . '</a> by <a href="' . esc_url(home_url('/'))
+        . '" style="color:#0e7490;text-decoration:underline">GARUDA /stat</a></p>';
+}
+/* Tinggi embed menyesuaikan isi (pemilik, 2026-12-31): widget mengirim
+   tinggi aslinya ke halaman penyemat, skrip kecil ini memasangnya ke
+   iframe, jadi tidak ada ruang kosong sisa di bawah grafik. */
+function gstat_embed_resize_script() {
+    return '<script>(function(){if(window.__gstatEmbedResize)return;window.__gstatEmbedResize=1;'
+        . 'window.addEventListener("message",function(e){if(!e.data||!e.data.gstatEmbedHeight)return;'
+        . 'document.querySelectorAll("iframe[data-gstat-embed]").forEach(function(f){'
+        . 'if(f.contentWindow===e.source){f.style.height=e.data.gstatEmbedHeight+"px";f.height=e.data.gstatEmbedHeight;}});});})();</script>';
+}
 function gstat_embed_code($post, $kind = '') {
     $title = get_post_meta($post->ID, '_gstat_hero_title', true) ?: get_the_title($post);
     $h = gstat_embed_height($kind);
-    return '<iframe src="' . esc_url(gstat_embed_url($post, $kind)) . '" width="100%" height="' . $h
+    /* data-no-lazy="1": tanpa itu LiteSpeed di situs penyemat mengubah src
+       jadi about:blank dan grafik kosong (pelajaran Garuda Blog). */
+    $code = '<iframe src="' . esc_url(gstat_embed_url($post, $kind)) . '" data-no-lazy="1" data-gstat-embed="1" width="100%" height="' . $h
         . '" style="display:block;border:0;width:100%;max-width:100%;height:' . $h . 'px" title="' . esc_attr($title)
-        . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+        . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>' . gstat_embed_resize_script();
+    if (gstat_embed_has_credit($post)) $code .= gstat_embed_credit_html($post, $title);
+    return $code;
 }
+/* Panel penjelajah sebagian halaman statistik tersimpan sebagai HTML jadi
+   di konten pos, toolbar-nya ikut membeku dari tema lama. Filter akhir ini
+   menyelaraskan kode salin tersimpan itu dengan gstat_embed_code():
+   data-no-lazy di semua halaman, kredit + flag modal hanya slug pilot.
+   Idempoten: toolbar runtime yang sudah benar tidak disentuh. */
+add_filter('the_content', function ($content) {
+    if (is_admin() || !is_singular() || strpos($content, 'gstat_embed=1') === false) return $content;
+    $post = get_post();
+    if (!$post || !gstat_is_stat_page($post)) return $content;
+    $credit = gstat_embed_has_credit($post);
+    if ($credit) {
+        $content = preg_replace_callback('/<div class="gstat-tools"[^>]*>/', function ($m) {
+            return strpos($m[0], 'data-embed-credit') === false
+                ? substr($m[0], 0, -1) . ' data-embed-credit="1">'
+                : $m[0];
+        }, $content);
+    }
+    $title = get_post_meta($post->ID, '_gstat_hero_title', true) ?: get_the_title($post);
+    return preg_replace_callback('/(<textarea[^>]*>)(.*?)(<\/textarea>)/s', function ($m) use ($post, $credit, $title) {
+        $code = $m[2];
+        if (strpos($code, 'gstat_embed=1') === false) return $m[0];
+        /* Isi textarea ter-encode entitas (&lt;iframe src=&quot;...). */
+        if (strpos($code, 'data-no-lazy') === false) {
+            $code = preg_replace('/(&lt;iframe src=&quot;[^&]*(?:&amp;#038;[^&]*)*&quot;)/', '$1 data-no-lazy=&quot;1&quot;', $code, 1);
+            $code = preg_replace('/(<iframe src="[^"]*")(?![^>]*data-no-lazy)/', '$1 data-no-lazy="1"', $code, 1);
+        }
+        if (strpos($code, 'data-gstat-embed') === false) {
+            $code = str_replace('data-no-lazy=&quot;1&quot;', 'data-no-lazy=&quot;1&quot; data-gstat-embed=&quot;1&quot;', $code);
+            $code = str_replace('data-no-lazy="1"', 'data-no-lazy="1" data-gstat-embed="1"', $code);
+        }
+        if (strpos($code, 'gstatEmbedHeight') === false) {
+            $code .= esc_textarea(gstat_embed_resize_script());
+        }
+        if ($credit) {
+            /* Kredit tersimpan lama hanya menaut judul; GARUDA /stat-nya
+               teks polos. Selaraskan ke konsep dua tautan pulang. */
+            $home = esc_url(home_url('/'));
+            $code = str_replace(' — GARUDA /stat&lt;/p&gt;',
+                ' by &lt;a href=&quot;' . $home . '&quot; style=&quot;color:#0e7490;text-decoration:underline&quot;&gt;GARUDA /stat&lt;/a&gt;&lt;/p&gt;', $code);
+            $code = str_replace(' — GARUDA /stat</p>',
+                ' by <a href="' . $home . '" style="color:#0e7490;text-decoration:underline">GARUDA /stat</a></p>', $code);
+            if (strpos($code, 'Data: &lt;a href=') === false && strpos($code, 'Data: <a href=') === false) {
+                $code .= esc_textarea(gstat_embed_credit_html($post, $title));
+            }
+        }
+        return $m[1] . $code . $m[3];
+    }, $content);
+}, 99);
 function gstat_icon($name) {
     $paths = [
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/>',
@@ -1160,6 +1264,7 @@ function gstat_toolbar_html($post, $kind, $note = '') {
         . ' data-copied="' . esc_attr($L['copied']) . '" data-close="' . esc_attr($L['close']) . '"'
         . ' data-embed-title="' . esc_attr($L['embed_title']) . '"'
         . ' data-embed-labels="' . esc_attr(wp_json_encode($embed_labels)) . '"'
+        . (gstat_embed_has_credit($post) ? ' data-embed-credit="1"' : '')
         . ' data-copy-embed="' . esc_attr($L['copy_embed']) . '">'
         . '<button type="button" class="gstat-tool" data-gstat-btn="info" aria-label="' . esc_attr($L['info'])
         . '" title="' . esc_attr($L['info']) . '" aria-expanded="false">' . gstat_icon('info') . '</button>'
@@ -1229,8 +1334,10 @@ add_filter('the_content', function ($content) {
 
 /** Endpoint semat ?gstat_embed=1 pada halaman statistik/pilar: widget
  *  ringkas mandiri (tanpa header/footer situs, tanpa script), noindex,
- *  canonical ke artikel. Baris atribusi dua tautan persis pola Garuda
- *  Blog versi /stat. Bekerja di situs lain sebagai iframe biasa. */
+ *  canonical ke artikel. Tanpa baris sumber di dalam widget; atribusi
+ *  di bawah dua tautan pulang (konsep terkunci, pemilik 2026-12-31):
+ *  judul hero utuh menaut artikel asalnya, GARUDA /stat menaut beranda.
+ *  Bekerja di situs lain sebagai iframe biasa. */
 add_action('template_redirect', function () {
     if (!isset($_GET['gstat_embed'])) return;
     if (!is_singular()) return;
@@ -1250,7 +1357,15 @@ add_action('template_redirect', function () {
     if ($embed_kind === 'table') {
         $embed_group = $lang === 'id' ? 'Angka kunci' : 'Key figures';
     } elseif ($embed_kind === 'explorer' && $explorer) {
-        $embed_group = trim(($explorer['eyebrow'] ?? '') . ' · ' . ($explorer['title'] ?? ''), ' ·');
+        /* Satu label saja (pemilik, 2026-12-31): eyebrow "Penjelajah data"
+           + judul "Penjelajah pangsa pencarian" berulang kata pertamanya,
+           jadi yang tampil judulnya saja. */
+        $eyebrow = trim($explorer['eyebrow'] ?? '');
+        $extitle = trim($explorer['title'] ?? '');
+        $first = function ($t) { $w = preg_split('/\s+/u', mb_strtolower($t)); return $w[0] ?? ''; };
+        $embed_group = ($eyebrow && $extitle && $first($eyebrow) !== $first($extitle)
+            && mb_stripos($extitle, $eyebrow) === false)
+            ? $eyebrow . ' · ' . $extitle : ($extitle ?: $eyebrow);
     } elseif ($embed_kind === 'editions') {
         $embed_group = $lang === 'id' ? 'Perbandingan antar tahun' : 'Year-on-year comparison';
     } elseif ($embed_kind === 'hero' && !$embed_group) {
@@ -1370,13 +1485,6 @@ add_action('template_redirect', function () {
             }
         }
     }
-    $attribution = $lang === 'id'
-        ? '<a href="' . esc_url(get_permalink($post)) . '" target="_blank" rel="noopener">'
-            . esc_html(get_the_title($post)) . '</a> by <a href="' . esc_url(home_url('/'))
-            . '" target="_blank" rel="noopener">GARUDA /stat</a> — data penting yang layak dikutip dan bebas disematkan.'
-        : '<a href="' . esc_url(get_permalink($post)) . '" target="_blank" rel="noopener">'
-            . esc_html(get_the_title($post)) . '</a> by <a href="' . esc_url(home_url('/'))
-            . '" target="_blank" rel="noopener">GARUDA /stat</a> — important data worth citing, free to embed.';
     status_header(200);
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-transform');
@@ -1396,7 +1504,7 @@ add_action('template_redirect', function () {
 html[data-gstat-theme="light"]{color-scheme:light;--bg:#f7fafc;--text:#102033;--body:#33475e;--muted:#526579;--faint:#6b7d8f;--line:rgba(16,32,51,.16);--hair:rgba(16,32,51,.12);--link:#087f8c;--teal:#087f8c;--orange:#e66a00;--track:rgba(16,32,51,.08);--dot:rgba(16,32,51,.10)}
 @media(prefers-color-scheme:light){html[data-gstat-theme="auto"]{color-scheme:light;--bg:#f7fafc;--text:#102033;--body:#33475e;--muted:#526579;--faint:#6b7d8f;--line:rgba(16,32,51,.16);--hair:rgba(16,32,51,.12);--link:#087f8c;--teal:#087f8c;--orange:#e66a00;--track:rgba(16,32,51,.08);--dot:rgba(16,32,51,.10)}}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 -apple-system,'Segoe UI',Roboto,sans-serif}
-.gstat-widget{min-height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding:24px 30px 18px;border:1px solid var(--line);background-image:radial-gradient(var(--dot) 1px,transparent 1.4px),radial-gradient(72% 46% at 50% 0%,rgba(56,96,180,.18),rgba(56,96,180,0) 70%);background-size:15px 15px,100% 100%}
+.gstat-widget{display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding:24px 30px 18px;border:1px solid var(--line);background-image:radial-gradient(var(--dot) 1px,transparent 1.4px),radial-gradient(72% 46% at 50% 0%,rgba(56,96,180,.18),rgba(56,96,180,0) 70%);background-size:15px 15px,100% 100%}
 html[data-gstat-theme="light"] .gstat-widget{background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:15px 15px}
 @media(prefers-color-scheme:light){html[data-gstat-theme="auto"] .gstat-widget{background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:15px 15px}}
 .gstat-widget .brand{font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--text);text-decoration:none}
@@ -1407,7 +1515,11 @@ html[data-gstat-theme="light"] .gstat-widget{background-image:radial-gradient(va
 .gstat-widget .big{font-size:clamp(48px,12vw,72px);font-weight:800;color:var(--orange);line-height:1;margin:16px 0 5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .gstat-widget .big small{font-size:.42em}
 .gstat-widget .cap{color:var(--body);font-size:15px;line-height:1.65;margin:0;max-width:52ch}
-.gstat-widget .source{color:var(--faint);font-size:12.5px;line-height:1.6;margin:8px 0 0}
+.gstat-widget .credit{margin:22px 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:1.55;color:var(--muted)}
+.gstat-widget .credit a{color:var(--link);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.gstat-widget .credit .credit-title{font-weight:600}
+.gstat-widget .credit .credit-home{font-weight:700;letter-spacing:.08em}
+.gstat-widget .credit .credit-home em{color:var(--teal);font-style:normal;font-weight:500;letter-spacing:0}
 .gstat-widget .group{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .gstat-widget .group h2{font-size:20px;line-height:1.3;margin:0 0 4px;font-weight:800}
 .gstat-widget .group .gnote{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 8px}
@@ -1432,9 +1544,6 @@ html[data-gstat-theme="light"] .gstat-widget .row .fig{color:var(--text)}
 .gstat-widget .ed-year{font-size:13px;font-weight:700;color:var(--faint)}
 .gstat-widget .ed-track{display:block;height:16px;background:var(--track)}.gstat-widget .ed-bar{display:block;height:100%}
 .gstat-widget .ed-val{font-size:15px;font-weight:800;color:var(--text);text-align:right;white-space:nowrap}
-.gstat-widget .credit{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--faint)}
-.gstat-widget .credit a{color:var(--link);text-decoration:none;border-bottom:1px solid var(--line)}
-.gstat-widget .credit a:hover{color:var(--text)}
 @media(max-width:560px){.gstat-widget{padding:20px 20px 14px}.gstat-widget h1{font-size:23px}.gstat-widget .big{font-size:50px;margin-top:12px}.gstat-widget .group{margin-top:18px;padding-top:14px}.gstat-widget .group h2{font-size:18px}.gstat-widget .group .gnote{font-size:13px;line-height:1.55}.gstat-widget .row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:'rank name fig' '. meta meta';column-gap:11px;row-gap:1px;padding:9px 2px 9px 12px}.gstat-widget .row .rank{grid-area:rank}.gstat-widget .row .name{grid-area:name;overflow-wrap:normal}.gstat-widget .row .fig{grid-area:fig;font-size:19px}.gstat-widget .row .fig{display:contents}.gstat-widget .row .fig .val{grid-area:fig;font-size:19px;font-weight:800;color:var(--acc,#FB923C);white-space:nowrap;text-align:right}.gstat-widget .row .fig small{grid-area:meta;text-align:left;margin-top:0}.gstat-widget .cells{gap:0 20px}.gstat-widget .ed-row{grid-template-columns:40px minmax(0,1fr) 96px;column-gap:11px}}
 </style>
 </head>
@@ -1445,7 +1554,6 @@ html[data-gstat-theme="light"] .gstat-widget .row .fig{color:var(--text)}
 <h1><a href="<?php echo esc_url(get_permalink($post)); ?>" target="_blank" rel="noopener"><?php echo esc_html($hero_title); ?></a></h1>
 <?php if ($number) : ?><div class="big"><?php echo esc_html($number_main); ?><?php if ($suffix) : ?><small><?php echo esc_html($suffix); ?></small><?php endif; ?></div><?php endif; ?>
 <?php if ($definition) : ?><p class="cap"><?php echo esc_html($definition); ?></p><?php endif; ?>
-<?php if ($source_line) : ?><p class="source"><?php echo esc_html($source_line); ?></p><?php endif; ?>
 <?php if ($edition_groups) : ?>
 <div class="editions">
 <?php foreach ($edition_groups as $metric => $rows) : ?>
@@ -1471,8 +1579,9 @@ html[data-gstat-theme="light"] .gstat-widget .row .fig{color:var(--text)}
 <?php foreach ($cells as $i => $c) : ?><div class="cell" style="--acc:<?php echo esc_attr($accents[$i % count($accents)]); ?>"><span class="tag"><?php echo esc_html($c[0]); ?></span><span class="v"><?php echo esc_html($c[1]); ?></span><?php if ($c[2]) : ?><span class="sub"><?php echo esc_html($c[2]); ?></span><?php endif; ?></div>
 <?php endforeach; ?></div>
 <?php endif; ?>
-<p class="credit"><?php echo $attribution; ?></p>
+<p class="credit"><a class="credit-title" href="<?php echo esc_url(get_permalink($post)); ?>" target="_blank" rel="noopener"><?php echo esc_html($hero_title); ?></a> by <a class="credit-home" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener">GARUDA <em>/stat</em></a></p>
 </div>
+<script>(function(){function send(){var w=document.querySelector('.gstat-widget');if(w&&window.parent!==window){window.parent.postMessage({gstatEmbedHeight:Math.ceil(w.getBoundingClientRect().height)+2},'*');}}window.addEventListener('load',send);window.addEventListener('resize',send);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(send);send();setTimeout(send,300);})();</script>
 </body>
 </html>
     <?php
@@ -1655,8 +1764,8 @@ add_action('wp_head', function () {
         'dateModified' => get_the_modified_date('c', $post),
         'license' => 'https://creativecommons.org/licenses/by/4.0/',
         'isAccessibleForFree' => true,
-        'creator' => ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'],
-        'publisher' => ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'],
+        'creator' => gstat_schema_publisher(),
+        'publisher' => gstat_schema_publisher(),
         'distribution' => [[
             '@type' => 'DataDownload',
             'contentUrl' => $csv,
@@ -1897,10 +2006,9 @@ add_action('init', function () {
 });
 
 function gstat_schema_publisher() {
-    $logo = get_site_icon_url(512);
-    $pub = ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'];
-    if ($logo) $pub['logo'] = ['@type' => 'ImageObject', 'url' => $logo];
-    return $pub;
+    return ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/',
+        'logo' => ['@type' => 'ImageObject', 'url' => home_url('/assets/favicon-teal-192.png'),
+            'width' => 192, 'height' => 192]];
 }
 
 function gstat_schema_faq($content) {
@@ -1918,6 +2026,7 @@ function gstat_schema_faq($content) {
 }
 
 add_action('wp_head', function () {
+    if (gstat_yoast_active() && is_singular('news')) return; // NewsArticle milik Yoast
     if (!is_singular(['page', 'statistik', 'news']) || is_front_page()) return; // homepage: schema WebSite+Organization milik hook schema dasar
     if (get_post_meta(get_queried_object_id(), '_gstat_schema_override', true)) return; // override ditangani hook lain
     $post = get_queried_object();
@@ -1936,9 +2045,10 @@ add_action('wp_head', function () {
             'dateModified' => get_the_modified_date('c', $post->ID),
             'publisher' => gstat_schema_publisher(),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'GARUDA /stat', 'url' => home_url('/')]];
-        $graph = [$page];
+        $graph = gstat_yoast_active() ? [] : [$page];
         $faq = gstat_schema_faq($post->post_content);
         if ($faq) $graph[] = $faq;
+        if (!$graph) return;
         echo '<script type="application/ld+json">' .
             wp_json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) .
             '</script>' . "\n";
@@ -1952,7 +2062,7 @@ add_action('wp_head', function () {
         'description' => gstat_meta_description($id),
         'datePublished' => get_the_date('c', $id),
         'dateModified' => get_the_modified_date('c', $id),
-        'author' => ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'],
+        'author' => gstat_schema_publisher(),
         'publisher' => gstat_schema_publisher(),
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => get_permalink($id)],
         'inLanguage' => $lang === 'id' ? 'id-ID' : 'en',
@@ -1981,7 +2091,7 @@ add_action('wp_head', function () {
         if ($related) $article['about'] = ['@type' => 'WebPage', 'url' => get_permalink($related), 'name' => get_the_title($related)];
         $graph[] = $article;
     } else {
-        $graph[] = array_merge(['@type' => 'Article'], $base);
+        if (!gstat_yoast_active()) $graph[] = array_merge(['@type' => 'Article'], $base);
         $explorer = json_decode(get_post_meta($id, '_gstat_explorer', true), true);
         if ($explorer && ($explorer['kind'] ?? '') === 'pilar' && !empty($explorer['rows'])) {
             $items = [];
@@ -2016,6 +2126,7 @@ add_action('wp_head', function () {
         $faq = gstat_schema_faq($post->post_content);
         if ($faq) $graph[] = $faq;
     }
+    if (!$graph) return;
     echo '<script type="application/ld+json">' .
         wp_json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) .
         '</script>' . "\n";
@@ -2518,12 +2629,15 @@ add_action('wp_head', function () {
     $lang = $info['lang'];
     $url = $info['urls'][$lang];
     $img = gstat_og_fallback_image();
-    echo '<link rel="canonical" href="' . esc_url($url) . '">' . "\n";
-    echo '<meta name="description" content="' . esc_attr($info['desc']) . '">' . "\n";
+    if (!gstat_yoast_active()) {
+        echo '<link rel="canonical" href="' . esc_url($url) . '">' . "\n";
+        echo '<meta name="description" content="' . esc_attr($info['desc']) . '">' . "\n";
+    }
     foreach (['en', 'id'] as $l) {
         echo '<link rel="alternate" hreflang="' . $l . '" href="' . esc_url($info['urls'][$l]) . '">' . "\n";
     }
     echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($info['urls']['en']) . '">' . "\n";
+    if (gstat_yoast_active()) return;
     echo '<meta property="og:title" content="' . esc_attr($info['title']) . '">' . "\n";
     echo '<meta property="og:description" content="' . esc_attr($info['desc']) . '">' . "\n";
     echo '<meta property="og:url" content="' . esc_url($url) . '">' . "\n";
@@ -2541,10 +2655,11 @@ add_action('wp_head', function () {
  *  Statistik/Top 10, dan arsip CPT (CollectionPage). Halaman yang sudah
  *  punya schema Article/ItemList dari generator utama tidak disentuh. */
 add_action('wp_head', function () {
+    if (gstat_yoast_active()) return; // WebSite/Organization/WebPage milik Yoast
     $org = ['@type' => 'Organization', '@id' => home_url('/#organization'),
-        'name' => 'Garuda Website', 'url' => 'https://garuda.website/'];
-    $logo = get_site_icon_url(512);
-    if ($logo) $org['logo'] = ['@type' => 'ImageObject', 'url' => $logo];
+        'name' => 'Garuda Website', 'url' => 'https://garuda.website/',
+        'logo' => ['@type' => 'ImageObject', 'url' => home_url('/assets/favicon-teal-192.png'),
+            'width' => 192, 'height' => 192]];
     $graph = null;
     $info = gstat_archive_info();
     if ($info) {
@@ -2592,6 +2707,7 @@ add_action('wp_head', function () {
  *  (/statistik/ sudah masuk lewat sitemap page). lastmod dari posting
  *  terbaru bahasa yang sama. */
 add_action('init', function () {
+    if (gstat_yoast_active()) return;
     if (!class_exists('WP_Sitemaps_Provider')
         && file_exists(ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-provider.php')) {
         require_once ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-provider.php';
@@ -2665,7 +2781,9 @@ remove_action('wp_head', 'wp_generator');
 remove_action('wp_head', 'wp_shortlink_wp_head');
 add_action('wp_head', function () {
     /* Schema BreadcrumbList hanya News, sama dengan breadcrumb tampil;
-       statistik, pilar, dan Top 10 tidak menampilkan jalur apa pun. */
+       statistik, pilar, dan Top 10 tidak menampilkan jalur apa pun.
+       Bila Yoast aktif, BreadcrumbList milik Yoast agar tidak ganda. */
+    if (gstat_yoast_active()) return;
     if (!is_singular('news')) return;
     $id = get_queried_object_id();
     $post = get_post($id);
@@ -2933,16 +3051,110 @@ add_filter('robots_txt', function ($output) {
     return $output;
 });
 
-/** Favicon standar Garuda 1.0.55: berkas yang sama persis dengan Garuda
- *  Themes (favicon-teal-32/192 + apple-touch-icon-teal 180), dibundel di
- *  assets tema. Bila Site Icon diatur di dashboard, WordPress yang
- *  mengeluarkan ikonnya dan blok ini diam agar tidak dobel. */
+/** Sitemap utama di jalur standar /sitemap.xml 1.0.96: sebelumnya jalur
+ *  itu 301 ke /wp-sitemap.xml dan robots menunjuk wp-sitemap; Search
+ *  Console melaporkan sitemap tidak dapat diambil. Indeks ini dilayani
+ *  langsung 200 dari tema, isinya anak sitemap yang sama dengan
+ *  wp-sitemap (page, statistik, news, arsip CPT) plus lastmod per anak
+ *  dari posting termodifikasi terakhir. wp-sitemap tetap hidup.
+ *  robots.txt menunjuk /sitemap.xml. */
+add_filter('query_vars', function ($vars) { $vars[] = 'gstat_sitemap_index'; return $vars; });
+add_action('init', function () {
+    if (gstat_yoast_active()) return; // sitemap.xml milik Yoast
+    add_rewrite_rule('^sitemap\.xml$', 'index.php?gstat_sitemap_index=1', 'top');
+    if (get_option('gstat_sitemap_index_ver') !== wp_get_theme()->get('Version')) {
+        flush_rewrite_rules(false);
+        update_option('gstat_sitemap_index_ver', wp_get_theme()->get('Version'));
+    }
+});
+add_action('template_redirect', function () {
+    if (gstat_yoast_active()) return;
+    if (!get_query_var('gstat_sitemap_index')) return;
+    $children = [];
+    foreach (['page', 'statistik', 'news'] as $type) {
+        $count = (int) wp_count_posts($type)->publish;
+        if (!$count) continue;
+        $latest = get_posts([
+            'post_type' => $type, 'post_status' => 'publish',
+            'posts_per_page' => 1, 'orderby' => 'modified', 'order' => 'DESC',
+            'no_found_rows' => true, 'ignore_sticky_posts' => true,
+        ]);
+        $lastmod = $latest ? get_post_modified_time('c', true, $latest[0]) : null;
+        $pages = max(1, (int) ceil($count / 2000));
+        for ($i = 1; $i <= $pages; $i++) {
+            $children[] = [home_url('/wp-sitemap-posts-' . $type . '-' . $i . '.xml'), $lastmod];
+        }
+    }
+    $latest_any = get_posts([
+        'post_type' => ['page', 'statistik', 'news'], 'post_status' => 'publish',
+        'posts_per_page' => 1, 'orderby' => 'modified', 'order' => 'DESC',
+        'no_found_rows' => true, 'ignore_sticky_posts' => true,
+    ]);
+    $children[] = [home_url('/wp-sitemap-archives-1.xml'),
+        $latest_any ? get_post_modified_time('c', true, $latest_any[0]) : null];
+    if (!headers_sent()) {
+        header('Content-Type: application/xml; charset=UTF-8');
+        header('X-Robots-Tag: noindex, follow');
+        header('Cache-Control: public, max-age=300, s-maxage=300');
+        header('X-LiteSpeed-Cache-Control: public, max-age=300');
+    }
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($children as [$loc, $lastmod]) {
+        echo '<sitemap><loc>' . esc_url($loc) . '</loc>';
+        if ($lastmod) echo '<lastmod>' . esc_html($lastmod) . '</lastmod>';
+        echo '</sitemap>' . "\n";
+    }
+    echo '</sitemapindex>' . "\n";
+    exit;
+}, 0);
+add_filter('robots_txt', function ($output) {
+    if (gstat_yoast_active()) return $output;
+    return str_replace(
+        'Sitemap: ' . home_url('/wp-sitemap.xml'),
+        'Sitemap: ' . home_url('/sitemap.xml'),
+        $output
+    );
+}, 20);
+
+/** Favicon standar Garuda 1.0.55, pola Themes 1.0.94: berkas yang sama
+ *  persis dengan Garuda Themes (favicon-teal-32/192 + apple-touch-icon-teal
+ *  180) dipasang tema ke jalur akar bersih /assets/ dan dideklarasikan
+ *  relatif, persis pola Themes yang faviconnya terbukti tampil di hasil
+ *  pencarian. Sebelumnya deklarasi absolut ke wp-content/themes/.../assets/
+ *  dan favicon /stat belum diproses Google. favicon.ico di akar tetap.
+ *  Bila Site Icon diatur di dashboard, WordPress yang mengeluarkan ikonnya
+ *  dan blok ini diam agar tidak dobel. */
+add_action('init', function () {
+    $icons = ['favicon-teal-32.png', 'favicon-teal-192.png', 'apple-touch-icon-teal.png'];
+    $src_dir = get_template_directory() . '/assets/';
+    $dst_dir = ABSPATH . 'assets/';
+    $version = wp_get_theme()->get('Version');
+    if (get_option('gstat_favicon_root_ver') === $version) {
+        $complete = true;
+        foreach ($icons as $icon) {
+            if (!is_readable($dst_dir . $icon)
+                || md5_file($dst_dir . $icon) !== md5_file($src_dir . $icon)) {
+                $complete = false;
+                break;
+            }
+        }
+        if ($complete) return;
+    }
+    if (!is_dir($dst_dir)) wp_mkdir_p($dst_dir);
+    $ok = is_dir($dst_dir) && is_writable($dst_dir);
+    if ($ok) {
+        foreach ($icons as $icon) {
+            $ok = copy($src_dir . $icon, $dst_dir . $icon) && $ok;
+        }
+    }
+    if ($ok) update_option('gstat_favicon_root_ver', $version, false);
+});
 add_action('wp_head', function () {
     if (has_site_icon()) return;
-    $dir = get_template_directory_uri() . '/assets';
-    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-32.png') . '" type="image/png" sizes="32x32">' . "\n";
-    echo '<link rel="icon" href="' . esc_url($dir . '/favicon-teal-192.png') . '" type="image/png" sizes="192x192">' . "\n";
-    echo '<link rel="apple-touch-icon" href="' . esc_url($dir . '/apple-touch-icon-teal.png') . '" sizes="180x180">' . "\n";
+    echo '<link rel="icon" href="/assets/favicon-teal-32.png" type="image/png" sizes="32x32">' . "\n";
+    echo '<link rel="icon" href="/assets/favicon-teal-192.png" type="image/png" sizes="192x192">' . "\n";
+    echo '<link rel="apple-touch-icon" href="/assets/apple-touch-icon-teal.png" sizes="180x180">' . "\n";
 }, 1);
 
 /** Canonical PDF edisi ke artikelnya (pemilik, 2026-12-28): PDF
@@ -3123,3 +3335,86 @@ add_filter('the_content', function ($content) {
     }, $content);
 }, 20);
 
+
+/* IndexNow (pemilik, 2027-01-02): Yoast gratis tidak memuat kode IndexNow,
+   jadi tema yang mengirim ping ke Bing/Yandex saat News, statistik, dan
+   page terbit atau berubah. Key memakai key yang sudah dibuat Yoast
+   (opsi wpseo index_now_key); bila kosong dibuatkan dan disimpan di sana.
+   Anti-spam: ping hanya bila hash isi berubah sejak ping terakhir dan
+   berjeda minimal 5 menit per pos. */
+function gstat_indexnow_key() {
+    $wpseo = get_option('wpseo', []);
+    $key = is_array($wpseo) ? ($wpseo['index_now_key'] ?? '') : '';
+    if (!is_string($key) || !preg_match('/^[A-Za-z0-9-]{8,128}$/', $key)) {
+        $key = get_option('gstat_indexnow_key', '');
+        if (!is_string($key) || !preg_match('/^[A-Za-z0-9-]{8,128}$/', $key)) {
+            $key = bin2hex(random_bytes(16));
+            update_option('gstat_indexnow_key', $key, false);
+        }
+        if (is_array($wpseo)) {
+            $wpseo['index_now_key'] = $key;
+            update_option('wpseo', $wpseo);
+        }
+    }
+    return $key;
+}
+function gstat_indexnow_key_url() {
+    return home_url('/' . gstat_indexnow_key() . '.txt');
+}
+/* Berkas key fisik di root; bila root tidak bisa ditulis, disajikan
+   dinamis oleh template_redirect di bawah. */
+add_action('init', function () {
+    $key = gstat_indexnow_key();
+    $file = ABSPATH . $key . '.txt';
+    if (!file_exists($file) || trim((string) @file_get_contents($file)) !== $key) {
+        @file_put_contents($file, $key);
+    }
+});
+add_action('template_redirect', function () {
+    $path = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    $key = gstat_indexnow_key();
+    if ($path === $key . '.txt') {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo $key;
+        exit;
+    }
+}, 0);
+function gstat_indexnow_ping($urls) {
+    $urls = array_values(array_unique(array_filter((array) $urls)));
+    if (!$urls) return 0;
+    $host = parse_url(home_url('/'), PHP_URL_HOST);
+    $res = wp_remote_post('https://api.indexnow.org/indexnow', [
+        'timeout' => 15,
+        'headers' => ['Content-Type' => 'application/json; charset=utf-8'],
+        'body' => wp_json_encode([
+            'host' => $host,
+            'key' => gstat_indexnow_key(),
+            'keyLocation' => gstat_indexnow_key_url(),
+            'urlList' => $urls,
+        ]),
+    ]);
+    if (is_wp_error($res)) return 0;
+    return (int) wp_remote_retrieve_response_code($res);
+}
+function gstat_indexnow_maybe_ping($post) {
+    if (!$post || !in_array($post->post_type, ['news', 'statistik', 'page'], true)) return;
+    if ($post->post_status !== 'publish') return;
+    if (wp_is_post_revision($post->ID) || wp_is_post_autosave($post->ID)) return;
+    $hash = md5($post->post_title . '|' . $post->post_content . '|' . $post->post_excerpt);
+    $last_hash = get_post_meta($post->ID, '_gstat_indexnow_hash', true);
+    $last_time = (int) get_post_meta($post->ID, '_gstat_indexnow_time', true);
+    if ($hash === $last_hash) return;
+    if ($last_time && (time() - $last_time) < 300) return;
+    $code = gstat_indexnow_ping([get_permalink($post)]);
+    if ($code === 200 || $code === 202) {
+        update_post_meta($post->ID, '_gstat_indexnow_hash', $hash);
+        update_post_meta($post->ID, '_gstat_indexnow_time', time());
+        update_post_meta($post->ID, '_gstat_indexnow_code', $code);
+    }
+}
+add_action('transition_post_status', function ($new, $old, $post) {
+    if ($new === 'publish' && $old !== 'publish') gstat_indexnow_maybe_ping($post);
+}, 20, 3);
+add_action('save_post', function ($post_id, $post) {
+    gstat_indexnow_maybe_ping($post);
+}, 30, 2);

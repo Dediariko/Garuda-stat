@@ -359,7 +359,16 @@ function embedSrc(){
 function embedCode(){
   const max=embedState.width==='compact'?'420px':embedState.width==='wide'?'720px':'100%';
   const margin=embedState.width==='responsive'?'':'margin:0 auto;';
-  return '<iframe src="'+embedSrc()+'" width="100%" height="'+embedState.height+'" style="display:block;border:0;width:100%;max-width:'+max+';height:'+embedState.height+'px;'+margin+'" title="'+modalTools.dataset.title.replace(/"/g,'&quot;')+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  /* data-no-lazy="1": tanpa itu LiteSpeed situs penyemat mengosongkan src.
+     Kredit di luar iframe hanya halaman pilot (data-embed-credit dari PHP),
+     sama persis dengan gstat_embed_credit_html() di functions.php. */
+  let code='<iframe src="'+embedSrc()+'" data-no-lazy="1" data-gstat-embed="1" width="100%" height="'+embedState.height+'" style="display:block;border:0;width:100%;max-width:'+max+';height:'+embedState.height+'px;'+margin+'" title="'+esc(modalTools.dataset.title)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+    +'<script>(function(){if(window.__gstatEmbedResize)return;window.__gstatEmbedResize=1;window.addEventListener("message",function(e){if(!e.data||!e.data.gstatEmbedHeight)return;document.querySelectorAll("iframe[data-gstat-embed]").forEach(function(f){if(f.contentWindow===e.source){f.style.height=e.data.gstatEmbedHeight+"px";f.height=e.data.gstatEmbedHeight;}});});})();<\/script>';
+  if(modalTools.dataset.embedCredit==='1'){
+    code+='<p style="margin:6px 0 0;font:12px/1.5 -apple-system,\'Segoe UI\',Roboto,sans-serif;color:#5b6b7a">Data: <a href="'+esc(modalTools.dataset.url)+'" style="color:#0e7490;text-decoration:underline">'+esc(modalTools.dataset.title)+'</a> by <a href="'+esc(new URL('/',modalTools.dataset.url).href)+'" style="color:#0e7490;text-decoration:underline">GARUDA /stat</a></p>';
+  }
+  return code;
 }
 function syncEmbedModal(){
   if(!modal||modal.hidden||!modalTools)return;

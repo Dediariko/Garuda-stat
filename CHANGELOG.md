@@ -2,6 +2,62 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.102 — 2027-01-02
+
+- IndexNow bawaan tema: kunci memakai opsi Yoast `index_now_key` bila ada (dibuat dan disimpan di sana bila kosong), berkas kunci fisik di root dibuat otomatis dengan fallback dinamis, dan News, statistik, serta page yang terbit atau berubah di-ping ke api.indexnow.org. Ping hanya bila hash judul+isi+excerpt berubah, jeda minimal 5 menit per pos, revisi dan autosave dilewati; hasil ping dicatat di postmeta.
+
+## 1.0.101 — 2027-01-02
+
+- Breadcrumb tampil News memakai `yoast_breadcrumb()` bila Yoast aktif, dengan tautan ID dilokalkan (Beranda/berita); statistik, pilar, dan Top 10 tetap tanpa breadcrumb tampil. Fitur Yoast dimaksimalkan di sisi konfigurasi: sitemap XML, schema, Open Graph/Twitter, cornerstone, internal linking, dan llms.txt.
+
+## 1.0.100 — 2027-01-02
+
+- Guard NewsArticle Yoast dipindah ke blok schema yang benar; preload hero News kembali jalan dan NewsArticle tidak ganda.
+
+## 1.0.99 — 2027-01-02
+
+- CPT statistik dan news mendukung author dan terdaftar di filter schema Article Yoast, agar Article/NewsArticle Yoast keluar valid.
+
+## 1.0.98 — 2027-01-02
+
+- BreadcrumbList News tidak lagi dikeluarkan tema bila Yoast aktif, mencegah schema breadcrumb ganda.
+
+## 1.0.97 — 2027-01-02
+
+- Yoast SEO sebagai fondasi standar: bila Yoast aktif, canonical, meta description, Open Graph/Twitter, schema dasar (WebSite/Organization/WebPage/Article/NewsArticle), dan sitemap.xml milik Yoast. Tema hanya mengeluarkan hreflang EN/ID, FAQ, ItemList, Dataset, breadcrumb News, dan news-sitemap, tanpa duplikat.
+
+## 1.0.96 — 2027-01-02
+
+- The main sitemap now lives at the standard `/sitemap.xml` path, served directly with HTTP 200 by the theme instead of redirecting to `/wp-sitemap.xml`. The index lists the same child sitemaps (pages, statistics, News, CPT archives) with a `lastmod` per child from the most recently modified post, `robots.txt` points to `/sitemap.xml`, and `/wp-sitemap.xml` stays alive.
+
+## 1.0.95 — 2027-01-02
+
+- The homepage Organization schema now always carries the GARUDA /stat 192px icon as its `logo` ImageObject (`/assets/favicon-teal-192.png`, width and height 192), and the WebSite `publisher` reference resolves to that same Organization on the English and Indonesian homepages. The same publisher logo is used consistently by article, page, archive, and Dataset schema instead of depending on an empty WordPress site-icon setting.
+
+## 1.0.94 — 2027-01-01
+
+- The favicon now follows the Garuda Themes pattern that already shows in search results: the same teal icon files are installed by the theme to the clean root path `/assets/` and declared with relative hrefs (`/assets/favicon-teal-32.png`, `/assets/favicon-teal-192.png`, `/assets/apple-touch-icon-teal.png`) instead of absolute `wp-content/themes/.../assets/` URLs. The root `favicon.ico` stays.
+
+## 1.0.93 — 2026-12-31
+
+- The embed attribution is the locked two-link form again: the full article title links back to its statistics page and “by GARUDA /stat” links home, both inside the widget and in the pilot page's copied credit line. The source line stays removed, the explorer kicker stays a single label, and the copied code still fits the iframe height to the widget so no empty space remains.
+
+## 1.0.92 — 2026-12-31
+
+- The embed widget carries no source line ("Sumber: StatCounter · …") and instead ends with one small visible GARUDA /stat link home. The copied embed code now fits its height to the widget: the widget posts its real height to the host page and a tiny guarded listener in the copied code sets the iframe height, so no empty space is left below the chart.
+
+## 1.0.91 — 2026-12-31
+
+- The explorer embed kicker is a single label. When the explorer eyebrow and title repeat their first word ("Penjelajah data · Penjelajah pangsa pencarian"), only the title shows.
+
+## 1.0.90 — 2026-12-31
+
+- The embed widget no longer carries an attribution line inside the iframe. The chart, figures, and linked full hero title stay; the small credit line outside the iframe in the copied code (pilot page) is unchanged, since that is the external embedder's backlink path.
+
+## 1.0.89 — 2026-12-31
+
+- Embed copy code is LiteSpeed-safe on every page: the copied iframe now carries `data-no-lazy="1"`, so a host site's lazy loader cannot blank its `src`. As a pilot, the Instagram statistics page also appends a small credit line below the iframe in the copied code, linking the page title back to the source page; the slug list is gated by the `gstat_embed_credit_slugs` filter while the pilot is measured.
+
 ## 1.0.86 — 2026-12-31
 
 - Breadcrumb is News-only. Statistics, pillar, and Top 10 heroes no longer carry a breadcrumb above the brand line; the fine Beranda/Home — News — short-title trail stays on News articles, and the BreadcrumbList schema is emitted only where that visible trail exists.

@@ -14,10 +14,9 @@ add_action('init', function () {
 });
 
 function gstat_schema_publisher() {
-    $logo = get_site_icon_url(512);
-    $pub = ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/'];
-    if ($logo) $pub['logo'] = ['@type' => 'ImageObject', 'url' => $logo];
-    return $pub;
+    return ['@type' => 'Organization', 'name' => 'Garuda Website', 'url' => 'https://garuda.website/',
+        'logo' => ['@type' => 'ImageObject', 'url' => home_url('/assets/favicon-teal-192.png'),
+            'width' => 192, 'height' => 192]];
 }
 
 function gstat_schema_faq($content) {

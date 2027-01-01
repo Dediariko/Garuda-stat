@@ -2,7 +2,7 @@
 
 **A free WordPress statistics theme.** Living statistics pages, dated News reports, and Top 10 rankings in one system — publish a number once, with its source and date, and the homepage, cards, rankings, schema, and archives follow by themselves.
 
-**Current version:** 1.0.77 · **Live demo:** [stat.garuda.website](https://stat.garuda.website/) · **By:** [Garuda Website](https://garuda.website/) · **Theme page:** [themes.garuda.website/themes/garuda-stat](https://themes.garuda.website/themes/garuda-stat/) · **Download:** [Releases](https://github.com/Dediariko/garuda-stat/releases)
+**Current version:** 1.0.102 · **Live demo:** [stat.garuda.website](https://stat.garuda.website/) · **By:** [Garuda Website](https://garuda.website/) · **Theme page:** [themes.garuda.website/themes/garuda-stat](https://themes.garuda.website/themes/garuda-stat/) · **Download:** [Releases](https://github.com/Dediariko/garuda-stat/releases)
 
 ![GARUDA /stat — WordPress statistics theme, live demo](https://themes.garuda.website/assets/garuda-stat-og-20261221.webp)
 

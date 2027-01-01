@@ -10,7 +10,7 @@ get_header(); ?>
 <?php while (have_posts()) : the_post(); ?>
 <h1><?php the_title(); ?></h1>
 <div class="entry-content"><?php the_content(); ?></div>
-<?php echo do_shortcode('[gstat_top10]'); ?>
+<?php echo do_shortcode('[gstat_top10 limit="10"]'); ?>
 <?php endwhile; ?>
 </div>
 </main>
