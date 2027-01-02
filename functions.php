@@ -13,6 +13,24 @@ if (!defined('ABSPATH')) exit;
  *  hreflang EN/ID, FAQ, ItemList, Dataset, breadcrumb News, news-sitemap. */
 function gstat_yoast_active() { return defined('WPSEO_VERSION'); }
 add_filter('wpseo_schema_article_post_types', function ($types) { return array_merge($types, ['statistik', 'news']); });
+/* Locale per halaman (2027-01-02): Yoast memakai locale situs en_US untuk
+   semua halaman; halaman ID wajib og:locale id_ID dan inLanguage id-ID. */
+add_filter('wpseo_og_locale', function ($locale) {
+    return function_exists('gstat_lang') && gstat_lang() === 'id' ? 'id_ID' : 'en_US';
+});
+add_filter('wpseo_schema_graph', function ($graph) {
+    $lang = function_exists('gstat_lang') && gstat_lang() === 'id' ? 'id-ID' : 'en-US';
+    $fix = function ($node) use (&$fix, $lang) {
+        if (!is_array($node)) return $node;
+        foreach ($node as $k => $v) {
+            if ($k === 'inLanguage') $node[$k] = $lang;
+            elseif (is_array($v)) $node[$k] = $fix($v);
+        }
+        return $node;
+    };
+    return $fix($graph);
+}, 20);
+
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -3418,3 +3436,199 @@ add_action('transition_post_status', function ($new, $old, $post) {
 add_action('save_post', function ($post_id, $post) {
     gstat_indexnow_maybe_ping($post);
 }, 30, 2);
+
+/* GA4 gstat muat tertunda, tingkat tema tanpa plugin (2027-01-02) */
+add_action('wp_footer', function () {
+    if (is_admin()) return;
+    ?>
+<script>
+(function(){var id='G-426RXQWCX0',loaded=false;
+function load(){if(loaded)return;loaded=true;
+var s=document.createElement('script');s.async=true;
+s.src='https://www.googletagmanager.com/gtag/js?id='+id;
+document.head.appendChild(s);
+window.dataLayer=window.dataLayer||[];
+window.gtag=function(){dataLayer.push(arguments)};
+gtag('js',new Date());gtag('config',id);}
+['pointerdown','keydown','scroll','touchstart'].forEach(function(e){
+window.addEventListener(e,load,{once:true,passive:true});});
+setTimeout(load,3500);
+document.addEventListener('click',function(ev){
+var a=ev.target.closest&&ev.target.closest('a');if(!a||!a.href)return;
+var h=a.href,name=null;
+if(h.indexOf('wa.me')>-1||h.indexOf('api.whatsapp.com')>-1)name='klik_whatsapp';
+else if(h.indexOf('tel:')===0)name='klik_telepon';
+else if(/\/(jasa-seo|jasa-backlink|jasa-web|jasa-iklan|backlink|content-writer)\//.test(h))name='klik_layanan';
+if(name){load();gtag('event',name,{link_url:h,page_location:location.href});}});
+document.addEventListener('submit',function(ev){
+load();gtag('event','kirim_formulir',{form_id:ev.target.id||'',page_location:location.href});},true);
+})();
+</script>
+    <?php
+}, 99);
+
+
+/* Schema entitas Garuda (2027-01-02): satu ProfessionalService, nama tampil Garuda Stat,
+   alternateName lengkap, @id sama dengan root. Tanpa geo/rating karangan. */
+add_filter('wpseo_schema_graph', function ($graph) {
+    $all = ['Garuda Website','Garuda SEO','Garuda Backlink','Garuda Blog','Garuda Stat','Garuda Themes'];
+    $name = 'Garuda Stat';
+    $alt = array_values(array_diff($all, [$name]));
+    $entity = [
+        '@type' => 'ProfessionalService',
+        '@id' => 'https://www.garuda.website/#organization',
+        'name' => $name,
+        'alternateName' => $alt,
+        'url' => 'https://www.garuda.website/',
+        'logo' => 'https://www.garuda.website/assets/logo-garuda-website.webp?v=20261213',
+        'image' => 'https://www.garuda.website/assets/logo-garuda-website.webp?v=20261213',
+        'description' => 'Garuda Website adalah digital marketing agency Jakarta yang melayani jasa SEO, pembuatan website, backlink, konten, dan iklan Google serta Facebook.',
+        'telephone' => '+6281213918679',
+        'email' => 'admin@garuda.website',
+        'address' => ['@type'=>'PostalAddress','streetAddress'=>'Jl. H. Montong, Komp. Haji Nawi No. 72A RT.03/RW.02, Ciganjur, Jagakarsa','addressLocality'=>'Jakarta Selatan','addressRegion'=>'DKI Jakarta','postalCode'=>'12630','addressCountry'=>'ID'],
+        'openingHoursSpecification' => ['@type'=>'OpeningHoursSpecification','dayOfWeek'=>['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],'opens'=>'09:00','closes'=>'17:00'],
+        'areaServed' => [['@type'=>'City','name'=>'Jakarta'],['@type'=>'Country','name'=>'Indonesia']],
+        'sameAs' => ['https://www.facebook.com/garudawebdevelopment','https://twitter.com/garuda_web','https://www.linkedin.com/in/dedi-ariko/','https://www.instagram.com/dedi_ariko/'],
+        'contactPoint' => ['@type'=>'ContactPoint','telephone'=>'+6281213918679','contactType'=>'customer service','areaServed'=>'ID','availableLanguage'=>['id','en']],
+        'founder' => ['@type'=>'Person','@id'=>'https://stat.garuda.website/author/dedi-ariko/#person','name'=>'Dedi Ariko','url'=>'https://stat.garuda.website/author/dedi-ariko/','sameAs'=>['https://www.garuda.website/blog/author/seo-expert/','https://www.linkedin.com/in/dedi-ariko/','https://www.instagram.com/dedi_ariko/','https://twitter.com/garuda_web']],
+    ];
+    $seen = false;
+    foreach ($graph as $i => $node) {
+        if (!is_array($node) || empty($node['@type'])) continue;
+        $types = (array) $node['@type'];
+        if (array_intersect($types, ['Organization','ProfessionalService','LocalBusiness'])) {
+            if ($seen) { unset($graph[$i]); continue; }
+            $seen = true; $graph[$i] = $entity; continue;
+        }
+        if (in_array('WebSite', $types, true)) {
+            $graph[$i]['name'] = $name;
+            $graph[$i]['alternateName'] = $alt;
+            $graph[$i]['publisher'] = ['@id'=>'https://www.garuda.website/#organization'];
+            $base = $graph[$i]['url'] ?? home_url('/');
+            $graph[$i]['potentialAction'] = ['@type'=>'SearchAction','target'=>['@type'=>'EntryPoint','urlTemplate'=>rtrim($base,'/').'/?s={search_term_string}'],'query-input'=>'required name=search_term_string'];
+        }
+        if (array_intersect($types, ['Article','BlogPosting','NewsArticle'])) {
+            $graph[$i]['publisher'] = ['@id'=>'https://www.garuda.website/#organization'];
+        }
+        if (in_array('Person', $types, true) && !empty($node['name']) && stripos($node['name'],'Dedi')!==false) {
+            $graph[$i]['name'] = 'Dedi Ariko';
+            $graph[$i]['worksFor'] = ['@id'=>'https://www.garuda.website/#organization'];
+        }
+    }
+    if (!$seen) array_unshift($graph, $entity);
+    $graph = array_values($graph);
+    $json = wp_json_encode($graph);
+    $json = str_replace(['https://www.garuda.website/blog/#organization','https://stat.garuda.website/#organization'], 'https://www.garuda.website/#organization', $json);
+    return json_decode($json, true);
+}, 20);
+
+
+
+/* Schema Person Dedi Ariko + jenis khusus (2027-01-02).
+   Entitas Person berlabuh di halaman penulis /stat; halaman penulis Blog
+   masuk sameAs agar satu entitas yang sama terbaca di dua situs. */
+add_filter('wpseo_schema_graph', function ($graph) {
+    $person_id = 'https://stat.garuda.website/author/dedi-ariko/#person';
+    $person = ['@type'=>'Person','@id'=>$person_id,'name'=>'Dedi Ariko','jobTitle'=>'SEO Specialist',
+      'description'=>'SEO specialist dan ahli strategi link building, pendiri Garuda Website sejak 2011. Dedi Ariko is an SEO specialist and link building strategist, founder of Garuda Website.',
+      'url'=>'https://stat.garuda.website/author/dedi-ariko/',
+      'email'=>'dediariko@gmail.com',
+      'image'=>['@type'=>'ImageObject','url'=>'https://stat.garuda.website/wp-content/uploads/2027/01/avatar-dedi-ariko-foto.webp','caption'=>'Dedi Ariko'],
+      'worksFor'=>['@id'=>'https://www.garuda.website/#organization'],
+      'knowsAbout'=>['SEO','Link Building','Technical SEO','Digital Marketing'],
+      'sameAs'=>['https://www.garuda.website/','https://www.garuda.website/blog/author/seo-expert/','https://www.linkedin.com/in/dedi-ariko/','https://www.instagram.com/dedi_ariko/','https://twitter.com/garuda_web','https://www.facebook.com/garudawebdevelopment']];
+    $has_person = false; $old_ids = [];
+    foreach ($graph as $i=>$node) {
+        if (!is_array($node) || empty($node['@type'])) continue;
+        $types=(array)$node['@type'];
+        if (in_array('Person',$types,true)) {
+            if (!empty($node['@id']) && $node['@id'] !== $person_id) $old_ids[] = $node['@id'];
+            $graph[$i]=array_merge($node,$person); $has_person=true;
+        }
+    }
+    
+    foreach ($graph as $i=>$node) {
+        if (!is_array($node) || empty($node['@type'])) continue;
+        $types=(array)$node['@type'];
+        if (array_intersect($types,['WebPage','Article','BlogPosting','NewsArticle'])) $graph[$i]['author']=['@id'=>$person_id];
+        if (in_array('ProfilePage',$types,true) && ($node['url'] ?? '') === 'https://stat.garuda.website/author/dedi-ariko/') $graph[$i]['mainEntity']=['@id'=>$person_id];
+    }
+
+    if (!$has_person && true) $graph[] = $person;
+    $graph = array_values($graph);
+    if ($old_ids) { /* mainEntity ProfilePage + rujukan lama ikut pindah @id */
+        $json = str_replace($old_ids, $person_id, wp_json_encode($graph));
+        $graph = json_decode($json, true);
+    }
+    return $graph;
+}, 21);
+
+
+
+/* Halaman penulis (2027-01-02): arsip penulis menampilkan News + Statistik,
+   hreflang mandiri EN + x-default. Canonical/meta/schema tetap Yoast. */
+add_action('pre_get_posts', function ($q) {
+    if (is_admin() || !$q->is_main_query() || !$q->is_author()) return;
+    $q->set('post_type', ['news', 'statistik']);
+    $q->set('posts_per_page', 24);
+});
+add_action('wp_head', function () {
+    if (!is_author()) return;
+    $url = get_author_posts_url(get_queried_object_id());
+    echo '<link rel="alternate" hreflang="en" href="' . esc_url($url) . '">' . "\n";
+    echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($url) . '">' . "\n";
+}, 5);
+
+/* Sapuan 404/redirect 2027-01-02 (dipulihkan 2027-01-02 malam; blok hilang tertimpa update tema 1.0.105): arsip edisi terjadwal, jalur gambar
+   schema lama, sitemap arsip inti, dan awalan bahasa lama. Yoast tetap
+   pemilik canonical/meta/sitemap utama; blok ini hanya redirect jalur
+   yang terbukti 404. Arsip terjadwal memakai 302 (bukan 301) karena
+   URL-nya sendiri terbit 200 pada tanggal jadwalnya; redirect berhenti
+   otomatis begitu statusnya publish. */
+add_action('init', function () {
+    if (is_admin()) return;
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if ($method !== 'GET' && $method !== 'HEAD') return;
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
+    $exact301 = [
+        '/statistics/chatgpt-statistics/chatgpt-statistics-share.webp' => '/wp-content/uploads/2026/12/chatgpt-statistics-share.webp',
+        '/statistics/facebook-statistics/facebook-statistics-share.webp' => '/wp-content/uploads/2026/12/facebook-statistics-share.webp',
+        '/statistics/instagram-statistics/instagram-statistics-share.webp' => '/wp-content/uploads/2026/12/instagram-statistics-share.webp',
+        '/statistics/tiktok-statistics/tiktok-statistics-share.webp' => '/wp-content/uploads/2026/12/tiktok-statistics-share.webp',
+        '/statistics/wp-content/uploads/2024/12/What-Makes-a-Website-the-Best-1024x585.webp' => '/wp-content/uploads/2026/12/og-best-websites-in-the-world.webp',
+        '/wp-sitemap-archives-1.xml' => '/sitemap_index.xml',
+        '/en/news/' => '/news/',
+        '/en/statistics/' => '/statistics/',
+        '/id/news/' => '/berita/',
+    ];
+    if (isset($exact301[$path])) {
+        wp_redirect(home_url($exact301[$path]), 301);
+        exit;
+    }
+    if (preg_match('#^/(?:en|id)/(news|statistics)/(.+)$#', $path, $m)) {
+        wp_redirect(home_url('/' . $m[1] . '/' . $m[2]), 301);
+        exit;
+    }
+    if (preg_match('#^/statistics/([^/]+)/?$#', $path, $m)) {
+        $slug = $m[1];
+        $special = [
+            'data-pengguna-ai-indonesia-2026' => 'data-pengguna-ai-indonesia',
+            'digital-indonesia-2026' => 'digital-indonesia-2027',
+        ];
+        $parent_slug = $special[$slug] ?? null;
+        if ($parent_slug === null && preg_match('/-(?:december|desember)-2026$/', $slug)) {
+            $parent_slug = preg_replace('/-(?:december|desember)-2026$/', '', $slug);
+        }
+        if ($parent_slug !== null) {
+            $post = get_page_by_path($slug, OBJECT, 'statistik');
+            if ($post && $post->post_status === 'future') {
+                $parent = get_page_by_path($parent_slug, OBJECT, 'statistik');
+                if ($parent && $parent->post_status === 'publish') {
+                    wp_redirect(home_url('/statistics/' . $parent_slug . '/'), 302);
+                    exit;
+                }
+            }
+        }
+    }
+}, 1);

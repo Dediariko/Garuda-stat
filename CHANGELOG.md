@@ -2,6 +2,10 @@
 
 All notable changes to the GARUDA /stat theme are recorded here. The version in `style.css`, the GitHub release tag, and the theme page at [themes.garuda.website](https://themes.garuda.website/themes/garuda-stat/) are kept in sync. Live demo: [stat.garuda.website](https://stat.garuda.website/), by [Garuda Website](https://garuda.website/).
 
+## 1.0.106 — 2027-01-02
+
+- Blok redirect jalur lama dipulihkan ke tema: awalan bahasa lama `/en/` dan `/id/` pada News dan statistik diarahkan 301 satu lompat ke jalur finalnya, jalur gambar schema lama dan `/wp-sitemap-archives-1.xml` diarahkan ke berkas yang hidup, dan arsip edisi terjadwal memakai 302 ke halaman induknya selama belum terbit. Sinkronisasi ini juga membawa perubahan live 1.0.103–1.0.105 ke repo: halaman penulis dengan tautan footer dan schema Person, `og:locale` dan `inLanguage` mengikuti bahasa halaman, Google Analytics dimuat tertunda di tingkat tema, dan hero tidak lagi setinggi viewport penuh.
+
 ## 1.0.102 — 2027-01-02
 
 - IndexNow bawaan tema: kunci memakai opsi Yoast `index_now_key` bila ada (dibuat dan disimpan di sana bila kosong), berkas kunci fisik di root dibuat otomatis dengan fallback dinamis, dan News, statistik, serta page yang terbit atau berubah di-ping ke api.indexnow.org. Ping hanya bila hash judul+isi+excerpt berubah, jeda minimal 5 menit per pos, revisi dan autosave dilewati; hasil ping dicatat di postmeta.

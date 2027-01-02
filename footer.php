@@ -55,6 +55,7 @@ $gstat_foot_legal = $gstat_foot_id
 <div class="foot-col">
 <div class="foot-h">Garuda</div>
 <?php foreach ($gstat_foot_about as $gstat_l) { echo $gstat_foot_page($gstat_l[0], $gstat_l[1]); } ?>
+<a href="<?php echo esc_url(home_url('/author/dedi-ariko/')); ?>"><?php echo $gstat_foot_id ? 'Penulis' : 'Author'; ?></a>
 </div>
 <div class="foot-col">
 <div class="foot-h">Legal</div>
